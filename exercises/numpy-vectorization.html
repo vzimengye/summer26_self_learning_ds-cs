@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NumPy 向量化 5 题</title><link rel="stylesheet" href="module.css"></head>
+<body><main class="shell">
+  <a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+  <section class="hero"><p class="eyebrow">NumPy · Vectorization</p><h1>重写 5 个 for-loop</h1><p>目标是从“能写 Python”过渡到“能写数据科学代码”：用数组操作替代慢循环，为 Data 100 的建模和梯度下降做准备。</p></section>
+  <section class="grid"><article class="card"><h2>做题前需要会</h2><ul><li>array shape, axis, broadcasting</li><li>boolean mask, <code>np.where</code>, <code>np.mean</code></li><li>matrix multiplication <code>@</code></li></ul></article><article class="card"><h2>材料</h2><pre><code>import numpy as np
+x = np.array([2, 5, 9, 12, 18])
+X = np.array([[1, 2], [1, 5], [1, 9], [1, 12]])
+w = np.array([3, 0.5])
+y = np.array([4, 5, 8, 10])</code></pre></article></section>
+  <section class="problems">
+    <article class="problem"><div class="problem-head"><h2>1. 阈值标签</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">不用 loop，生成 <code>x > 10</code> 的 0/1 标签。</p><div class="answer"><pre><code>labels = (x > 10).astype(int)</code></pre><p>boolean array 可以直接转成 0/1。</p></div></article>
+    <article class="problem"><div class="problem-head"><h2>2. 标准化</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">计算 <code>(x - mean) / std</code>。</p><div class="answer"><pre><code>z = (x - x.mean()) / x.std()</code></pre><p>这利用 broadcasting：标量会自动对齐到每个元素。</p></div></article>
+    <article class="problem"><div class="problem-head"><h2>3. 线性预测</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">不用 loop，计算每行 <code>X</code> 与 <code>w</code> 的 dot product。</p><div class="answer"><pre><code>pred = X @ w</code></pre><p><code>@</code> 是矩阵乘法；这是 regression 预测的核心。</p></div></article>
+    <article class="problem"><div class="problem-head"><h2>4. MSE</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">计算 <code>pred</code> 和 <code>y</code> 的均方误差。</p><div class="answer"><pre><code>mse = np.mean((pred - y) ** 2)</code></pre><p>loss function 本质就是向量化 residual 的聚合。</p></div></article>
+    <article class="problem"><div class="problem-head"><h2>5. 梯度</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">对 MSE，计算线性回归权重梯度。</p><div class="answer"><pre><code>n = X.shape[0]
+grad = (2 / n) * X.T @ (X @ w - y)</code></pre><p>这就是之后从零实现 gradient descent 的关键公式。</p></div></article>
+  </section>
+  <section class="summary"><h2>知识点总结</h2><ul><li>向量化的关键词是 shape；每一步都能说清数组维度。</li><li>Data 100 里的模型训练最终会落到 <code>X @ w</code>、loss、gradient。</li></ul></section>
+</main></body></html>

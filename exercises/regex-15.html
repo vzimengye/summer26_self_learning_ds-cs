@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Regex 小练习 15 道</title><link rel="stylesheet" href="module.css"></head>
+<body><main class="shell">
+  <a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+  <section class="hero"><p class="eyebrow">Regex · Text Cleaning</p><h1>Regex 小练习 15 道</h1><p>Regex 在 Data 100 的文本清洗、日志分析、简历项目和 data analyst 面试里都很实用。先追求能解释，不追求写得最短。</p></section>
+  <section class="card"><h2>做题前需要会</h2><ul><li><code>\d</code>, <code>\w</code>, <code>.</code>, character class <code>[]</code></li><li><code>+</code>, <code>*</code>, <code>?</code>, anchors <code>^</code>, <code>$</code></li><li>capture group <code>()</code> 和 <code>str.extract()</code></li><li>raw string：<code>r"\d+"</code></li></ul></section>
+  <section class="problems">
+    <article class="problem"><div class="problem-head"><h2>1-5. 基础提取</h2><label class="done"><input type="checkbox"> 完成后显示答案</label></div><p class="prompt">从文本中提取：价格、email、Berkeley course code、日期、hashtag。</p><div class="answer"><pre><code>patterns = {
+  "price": r"\$\d+(?:\.\d{2})?",
+  "email": r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}",
+  "course": r"[A-Za-z]{2,}\s?\d{1,3}[A-Za-z]?",
+  "date": r"\d{4}[-/]\d{2}[-/]\d{2}",
+  "hashtag": r"#[A-Za-z0-9_]+"
+}</code></pre><p><code>?:</code> 是 non-capturing group；适合只是为了组合而不是提取。</p></div></article>
+    <article class="problem"><div class="problem-head"><h2>6-10. 清洗替换</h2><label class="done"><input type="checkbox"> 完成后显示答案</label></div><p class="prompt">清理手机号、多个空格、非字母数字、HTML tag、大小写混合的 yes/no。</p><div class="answer"><pre><code>s.str.replace(r"\D", "", regex=True)           # phone digits only
+s.str.replace(r"\s+", " ", regex=True)         # normalize spaces
+s.str.replace(r"[^A-Za-z0-9 ]", "", regex=True) # remove punctuation
+s.str.replace(r"&lt;[^&gt;]+&gt;", "", regex=True)     # remove simple html tags
+s.str.contains(r"^(yes|no)$", case=False, regex=True)</code></pre><p>清洗前后最好抽样看 10 行，regex 很容易过度删除。</p></div></article>
+    <article class="problem"><div class="problem-head"><h2>11-15. Pandas extract</h2><label class="done"><input type="checkbox"> 完成后显示答案</label></div><p class="prompt">从 <code>"user=42 plan=pro score=88"</code> 这种日志中提取 user、plan、score。</p><div class="answer"><pre><code>logs = pd.Series(["user=42 plan=pro score=88", "user=7 plan=free score=61"])
+parsed = logs.str.extract(r"user=(\d+)\s+plan=(\w+)\s+score=(\d+)")
+parsed.columns = ["user_id", "plan", "score"]
+parsed["user_id"] = parsed["user_id"].astype(int)
+parsed["score"] = parsed["score"].astype(int)</code></pre><p>如果要提取多个字段，capture group 的顺序就是输出列的顺序。</p></div></article>
+  </section>
+  <section class="summary"><h2>知识点总结</h2><ul><li>Regex 先写具体样例，再逐步泛化。</li><li>文本清洗要保留失败样例，否则你不知道 pattern 漏了什么。</li><li>面试里解释 pattern 比炫技更重要。</li></ul></section>
+</main></body></html>

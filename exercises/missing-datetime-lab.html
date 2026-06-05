@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>缺失值与 Datetime Mini Lab</title><link rel="stylesheet" href="module.css"></head>
+<body><main class="shell">
+  <a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+  <section class="hero"><p class="eyebrow">Mini Lab · Missing Data + Datetime</p><h1>缺失值、类型转换、Datetime Mini Lab</h1><p>这是 data cleaning 面试和 Data 100 notebook 的基本功：识别缺失机制、正确转换类型、从日期中提取可解释特征。</p></section>
+  <section class="grid"><article class="card"><h2>Lab 具体题目</h2><ul><li>读入一张用户活动表。</li><li>修复 signup_date / last_seen 的坏日期。</li><li>把收入字符串转成数值。</li><li>给缺失值处理策略写理由。</li><li>生成 <code>account_age_days</code> 和 <code>days_since_seen</code>。</li></ul></article><article class="card"><h2>材料</h2><pre><code>import pandas as pd
+users = pd.DataFrame({
+  "user_id": [1,2,3,4,5,6,7,8],
+  "signup_date": ["2026-01-02","2026/01/05","bad","2026-02-01","2026-02-14",None,"2026-03-03","2026-03-08"],
+  "last_seen": ["2026-06-01","2026-05-20","2026-05-21",None,"bad","2026-06-02","2026-06-03","2026-06-04"],
+  "income": ["$42,000","51000",None,"$63,500","unknown","58000","$72,100","49000"],
+  "plan": ["free","pro","free","pro",None,"free","pro","free"]
+})</code></pre></article></section>
+  <section class="problems">
+    <article class="problem"><div class="problem-head"><h2>完成 lab</h2><label class="done"><input type="checkbox"> 完成后显示答案</label></div><p class="prompt">清洗这张表，并解释每个缺失值/坏值处理策略。</p><div class="answer"><pre><code>clean = users.copy()
+
+clean["signup_date"] = pd.to_datetime(clean["signup_date"], errors="coerce")
+clean["last_seen"] = pd.to_datetime(clean["last_seen"], errors="coerce")
+
+clean["income_clean"] = (
+    clean["income"].astype(str)
+    .str.replace("$", "", regex=False)
+    .str.replace(",", "", regex=False)
+)
+clean["income_clean"] = pd.to_numeric(clean["income_clean"], errors="coerce")
+
+clean["plan_clean"] = clean["plan"].fillna("unknown")
+
+reference_date = pd.Timestamp("2026-06-05")
+clean["account_age_days"] = (reference_date - clean["signup_date"]).dt.days
+clean["days_since_seen"] = (reference_date - clean["last_seen"]).dt.days
+
+median_income_by_plan = clean.groupby("plan_clean")["income_clean"].transform("median")
+clean["income_imputed"] = clean["income_clean"].fillna(median_income_by_plan)
+
+quality_report = clean[[
+    "signup_date", "last_seen", "income_clean", "plan_clean",
+    "account_age_days", "days_since_seen", "income_imputed"
+]]</code></pre><p><strong>解释：</strong><code>errors="coerce"</code> 把坏日期显式变成 NaT，方便统计失败率；收入先去符号再转数值；plan 缺失用 unknown，因为它本身可能代表采集失败或未选择，不应随便填众数。</p></div></article>
+  </section>
+  <section class="summary"><h2>知识点总结</h2><ul><li>缺失值处理要先问机制：MCAR、MAR、MNAR，而不是立刻 fillna。</li><li>日期特征要固定 reference date，否则 notebook 每天运行结果不同。</li><li>清洗后要保留原始列或新建 clean 列，方便追溯。</li></ul></section>
+</main></body></html>

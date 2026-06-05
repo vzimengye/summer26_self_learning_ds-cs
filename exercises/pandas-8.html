@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pandas 小题 8 道</title>
+  <link rel="stylesheet" href="module.css" />
+</head>
+<body>
+  <main class="shell">
+    <a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+    <section class="hero">
+      <p class="eyebrow">Pandas Drill · 8 Questions</p>
+      <h1>Pandas 小题 8 道</h1>
+      <p>这些题覆盖 data/analytics 面试和 Data 100 notebook 中最高频的 pandas 操作：筛选、聚合、merge、缺失值、日期、pivot、top-N、避免 data leakage。题目为同型原创，练习来源参考 pandas 官方文档、Data 100 课程主题和常见数据分析面试题型。</p>
+      <div class="meta">
+        <span class="pill">预计 60-90 分钟</span>
+        <span class="pill">先不用 AI</span>
+        <span class="pill">完成后看解释</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>做题前需要会</h2>
+        <div class="lesson">
+          <div class="lesson-block">
+            <h3>1. 选择行和列：<code>df[...]</code>, <code>.loc</code>, boolean mask</h3>
+            <p>DataFrame 可以理解成一张带行索引和列名的表。你最常做的事是“按条件挑行，再按名字挑列”。</p>
+<pre><code>bay_orders = orders.loc[orders["region"] == "Bay", ["order_id", "amount"]]</code></pre>
+            <p><code>orders["region"] == "Bay"</code> 会生成一列 True/False；pandas 用这列布尔值决定保留哪些行。多个条件要用 <code>&</code> 或 <code>|</code>，每个条件外面加括号。</p>
+          </div>
+          <div class="lesson-block">
+            <h3>2. <code>.query()</code>：把筛选写得像一句条件</h3>
+            <p><code>.query()</code> 适合简单、可读的筛选，尤其是 notebook 中给自己或面试官展示逻辑时。</p>
+<pre><code>orders.query("region == 'Bay' and amount > 50")</code></pre>
+            <p>如果变量名存在空格或特殊字符，优先用 <code>.loc</code>；如果要引用 Python 变量，用 <code>@threshold</code>。</p>
+          </div>
+          <div class="lesson-block">
+            <h3>3. 聚合：<code>groupby().agg()</code> 和 named aggregation</h3>
+            <p><code>groupby</code> 的核心问题是“每一行结果代表什么粒度”。按 <code>category</code> group，就是每个品类一行；按 <code>region, category</code> group，就是每个地区-品类组合一行。</p>
+<pre><code>orders.groupby("category").agg(
+    n_orders=("order_id", "count"),
+    revenue=("amount", "sum")
+)</code></pre>
+            <p>named aggregation 的好处是输出列名直接可读，适合项目和面试。</p>
+          </div>
+          <div class="lesson-block">
+            <h3>4. 排序：<code>sort_values()</code></h3>
+            <p>排序不是装饰，它决定你是否能看出 top categories、largest errors、highest-risk cohorts。</p>
+<pre><code>summary.sort_values("revenue", ascending=False)</code></pre>
+            <p>做 business analysis 时，通常先按影响最大的指标降序看结果。</p>
+          </div>
+          <div class="lesson-block">
+            <h3>5. 合并：<code>merge()</code> 的 left / inner join</h3>
+            <p><code>merge</code> 把两张表按 key 拼起来。<code>inner join</code> 只保留两边都匹配的行；<code>left join</code> 保留左表所有行，右表没有匹配时填 NaN。</p>
+<pre><code>orders.merge(users, on="user_id", how="left")</code></pre>
+            <p>面试中要特别小心：如果你在分析“所有订单”，就不能因为用户表缺数据而静悄悄丢订单。</p>
+          </div>
+          <div class="lesson-block">
+            <h3>6. 缺失值：<code>isna()</code>, <code>fillna()</code>, <code>dropna()</code></h3>
+            <p>缺失值处理先问原因，再决定动作。缺失可能是随机丢失、某类用户不愿填写、系统没有采集，三种情况对应不同风险。</p>
+<pre><code>orders["amount"].isna().mean()
+orders["category"].fillna("unknown")
+orders.dropna(subset=["amount"])</code></pre>
+            <p>不要默认把所有缺失都删除；删除会改变样本分布。</p>
+          </div>
+          <div class="lesson-block">
+            <h3>7. 日期：<code>pd.to_datetime()</code> 和 <code>.dt</code></h3>
+            <p>日期字符串看起来能排序，但不代表它是时间。先转成 datetime，才能安全提取 week、month、day-of-week、时间差。</p>
+<pre><code>orders["ordered_at"] = pd.to_datetime(orders["ordered_at"], errors="coerce")
+orders["week"] = orders["ordered_at"].dt.isocalendar().week</code></pre>
+            <p><code>errors="coerce"</code> 会把坏日期变成 NaT，方便你统计解析失败率。</p>
+          </div>
+          <div class="lesson-block">
+            <h3>8. 形状转换与组内计算：<code>pivot_table()</code>, <code>transform()</code>, <code>rank()</code></h3>
+            <p><code>pivot_table</code> 把长表变成矩阵，适合 dashboard；<code>transform</code> 把组统计量贴回原表；<code>rank</code> 做组内排序。</p>
+<pre><code>orders.pivot_table(index="region", columns="category", values="amount", aggfunc="sum")
+orders["region_avg"] = orders.groupby("region")["amount"].transform("mean")</code></pre>
+            <p>这三类操作是从“会 pandas”到“会做分析”的分水岭。</p>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <h2>材料</h2>
+        <p>复制下面代码建立练习数据：</p>
+<pre><code>import pandas as pd
+
+orders = pd.DataFrame({
+    "order_id": [101,102,103,104,105,106,107,108,109,110,111,112],
+    "user_id":  [1,1,2,3,2,4,5,3,6,4,5,6],
+    "region":   ["Bay","Bay","NY","Bay","NY","TX","Bay","TX","NY","TX","Bay","NY"],
+    "category": ["book","tech","book","food","tech","book","food","tech","book","food","tech","food"],
+    "amount":   [18,220,35,42,180,None,25,310,16,58,260,44],
+    "ordered_at":["2026-06-01","2026-06-03","2026-06-03","2026-06-04","2026-06-07","2026-06-08",
+                  "2026-06-08","2026-06-10","2026-06-12","2026-06-12","2026-06-15","2026-06-16"]
+})
+
+users = pd.DataFrame({
+    "user_id": [1,2,3,4,5,6,7],
+    "signup_channel": ["search","social","referral","search","social","referral","search"],
+    "is_student": [True, False, True, False, True, False, True]
+})</code></pre>
+      </article>
+    </section>
+
+    <section class="problems">
+      <article class="problem">
+        <div class="problem-head"><h2>1. 高价值订单筛选</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div>
+        <p class="prompt">找出 Bay 地区、金额大于 50 的订单，只保留 <code>order_id</code>, <code>user_id</code>, <code>amount</code>，按金额从高到低排序。</p>
+        <div class="answer">
+          <h3>答案与解释</h3>
+<pre><code>ans = (orders
+    .loc[(orders["region"] == "Bay") & (orders["amount"] > 50),
+         ["order_id", "user_id", "amount"]]
+    .sort_values("amount", ascending=False)
+)</code></pre>
+          <p>关键点是 boolean mask 必须用括号包住每个条件，并用 <code>&</code> 而不是 Python 的 <code>and</code>。只取所需列可以减少后续分析噪音。</p>
+        </div>
+      </article>
+
+      <article class="problem">
+        <div class="problem-head"><h2>2. 每个品类的订单数、收入、平均客单价</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div>
+        <p class="prompt">按 <code>category</code> 聚合，得到 <code>n_orders</code>, <code>revenue</code>, <code>avg_amount</code>，按 revenue 降序。</p>
+        <div class="answer">
+<pre><code>ans = (orders
+    .groupby("category")
+    .agg(
+        n_orders=("order_id", "count"),
+        revenue=("amount", "sum"),
+        avg_amount=("amount", "mean")
+    )
+    .sort_values("revenue", ascending=False)
+)</code></pre>
+          <p><code>count</code> 会跳过缺失值对应列；这里订单数用 <code>order_id</code> 更稳，因为 <code>amount</code> 有缺失。</p>
+        </div>
+      </article>
+
+      <article class="problem">
+        <div class="problem-head"><h2>3. 订单表与用户表合并</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div>
+        <p class="prompt">把 <code>signup_channel</code> 和 <code>is_student</code> 加到 orders 上。保留所有订单，不因为用户表缺失而丢订单。</p>
+        <div class="answer">
+<pre><code>ans = orders.merge(users, on="user_id", how="left")</code></pre>
+          <p>“保留所有订单”就是 left join：左表 orders 的行全部保留，右表 users 没匹配到则补 NaN。</p>
+        </div>
+      </article>
+
+      <article class="problem">
+        <div class="problem-head"><h2>4. 缺失金额处理</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div>
+        <p class="prompt">用同一 <code>category</code> 的中位数填补缺失 <code>amount</code>，生成新列 <code>amount_filled</code>。</p>
+        <div class="answer">
+<pre><code>orders2 = orders.copy()
+orders2["amount_filled"] = orders2["amount"].fillna(
+    orders2.groupby("category")["amount"].transform("median")
+)</code></pre>
+          <p><code>transform</code> 会返回和原表同长度的 Series，适合把 group-level 统计量对齐回每一行。</p>
+        </div>
+      </article>
+
+      <article class="problem">
+        <div class="problem-head"><h2>5. 日期特征</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div>
+        <p class="prompt">把 <code>ordered_at</code> 转成 datetime，新增 <code>week</code> 和 <code>days_since_first_order</code>。</p>
+        <div class="answer">
+<pre><code>orders3 = orders.copy()
+orders3["ordered_at"] = pd.to_datetime(orders3["ordered_at"])
+orders3["week"] = orders3["ordered_at"].dt.isocalendar().week
+orders3["days_since_first_order"] = (
+    orders3["ordered_at"] - orders3["ordered_at"].min()
+).dt.days</code></pre>
+          <p>日期列不转成 datetime，就无法可靠使用 <code>.dt</code>。面试中常见坑是字符串日期排序看起来能跑，但语义不安全。</p>
+        </div>
+      </article>
+
+      <article class="problem">
+        <div class="problem-head"><h2>6. Region × Category 收入矩阵</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div>
+        <p class="prompt">做一个 pivot table：行是 <code>region</code>，列是 <code>category</code>，值是 amount 总和，缺失填 0。</p>
+        <div class="answer">
+<pre><code>ans = orders.pivot_table(
+    index="region",
+    columns="category",
+    values="amount",
+    aggfunc="sum",
+    fill_value=0
+)</code></pre>
+          <p>pivot table 是 dashboard / cohort / funnel 表的基础。真实工作里要先确认重复键的聚合逻辑。</p>
+        </div>
+      </article>
+
+      <article class="problem">
+        <div class="problem-head"><h2>7. 每个地区金额最高的订单</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div>
+        <p class="prompt">找出每个 <code>region</code> 金额最高的一笔订单。如果并列，保留所有并列。</p>
+        <div class="answer">
+<pre><code>max_by_region = orders.groupby("region")["amount"].transform("max")
+ans = orders.loc[orders["amount"] == max_by_region]</code></pre>
+          <p>如果用 <code>idxmax</code> 只会得到每组一个索引；题目要求并列都保留，所以 <code>transform("max")</code> 更合适。</p>
+        </div>
+      </article>
+
+      <article class="problem">
+        <div class="problem-head"><h2>8. 避免 data leakage</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div>
+        <p class="prompt">假设要预测每个订单的 <code>amount</code> 是否大于 100。下面哪个特征有泄漏风险？<code>category</code>, <code>region</code>, <code>user_total_spend_all_time</code>, <code>signup_channel</code>。说明原因。</p>
+        <div class="answer">
+          <p><strong>答案：</strong><code>user_total_spend_all_time</code> 有泄漏风险，除非它只用订单发生前的信息计算。</p>
+          <p>泄漏的核心是：训练时用了预测时间点之后才知道的信息。真实面试里不要只说“这个不能用”，还要提出修复：改成 <code>user_spend_before_order_time</code>，并按时间切分 train/test。</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="summary">
+      <h2>知识点总结</h2>
+      <ul>
+        <li><strong>先定义粒度：</strong>每一行代表订单、用户、日期，还是 region-category 组合？粒度错了，后面所有指标都会错。</li>
+        <li><strong>再定义分母：</strong>购买率、留存率、退款率都不是简单 count；要明确谁进入分母，谁进入分子。</li>
+        <li><strong>最后解释风险：</strong>缺失值、重复键、join 丢行、日期解析失败、data leakage 都可能让“代码正确但结论错误”。</li>
+        <li><strong>英文表达模板：</strong>Each row represents ___, and the metric ___ is calculated as ___. The main limitation is ___.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

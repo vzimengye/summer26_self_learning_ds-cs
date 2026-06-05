@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Data Quality Report</title><link rel="stylesheet" href="module.css"></head>
+<body><main class="shell">
+  <a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+  <section class="hero"><p class="eyebrow">EDA · Data Quality</p><h1>Data Quality Report</h1><p>这是任何 EDA notebook 的第一页：先证明你理解数据质量，再进入洞察。真实数据岗面试常把这个能力看得比模型更重要。</p></section>
+  <section class="grid"><article class="card"><h2>做题前需要会</h2><ul><li><code>df.info()</code>, <code>describe()</code>, <code>nunique()</code></li><li>缺失率、重复键、异常值、类别分布</li><li>写 limitation，而不是假装数据完美</li></ul></article><article class="card"><h2>材料</h2><p>使用 <a href="csv-cleaning-lab.html">CSV 清洗 Mini Lab</a> 生成的 <code>messy_orders.csv</code> 或任何你正在分析的数据。</p></article></section>
+  <section class="problems">
+    <article class="problem"><div class="problem-head"><h2>完成报告</h2><label class="done"><input type="checkbox"> 完成后显示答案模板</label></div><p class="prompt">输出 5 个表/图：shape、missing rate、duplicate keys、numeric outliers、categorical distribution，并写 3 条风险。</p><div class="answer"><pre><code>df = pd.read_csv("messy_orders.csv")
+
+shape = pd.DataFrame({"rows": [len(df)], "cols": [df.shape[1]]})
+
+missing = (
+    df.isna().mean()
+    .sort_values(ascending=False)
+    .rename("missing_rate")
+    .reset_index()
+    .rename(columns={"index": "column"})
+)
+
+duplicate_order_ids = df["order_id"].duplicated().sum()
+
+amount_num = pd.to_numeric(
+    df["amount"].astype(str).str.replace("$", "", regex=False),
+    errors="coerce"
+)
+outlier_cutoff = amount_num.quantile(0.99)
+outlier_count = (amount_num > outlier_cutoff).sum()
+
+category_dist = df["category"].fillna("missing").value_counts(normalize=True)
+
+risks = [
+    "Some amount values are strings with dollar signs, so numeric analysis needs parsing.",
+    "Duplicate order_id rows can over-count revenue if not removed.",
+    "Missing or invalid dates can bias time trend analysis if silently dropped."
+]</code></pre><p>报告不是越长越好。面试中更强的版本是：每个质量问题都对应一个可能影响的结论。</p></div></article>
+  </section>
+  <section class="summary"><h2>知识点总结</h2><ul><li>EDA 的顺序：数据质量 → 单变量 → 双变量 → 分群 → 初步假设。</li><li>每个 chart 都要有 takeaway，不要只展示图。</li><li>限制和偏差说明会让你的 case 更像真实 consulting / DS 项目。</li></ul></section>
+</main></body></html>

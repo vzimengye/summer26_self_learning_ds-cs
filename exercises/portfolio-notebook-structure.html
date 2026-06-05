@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>优秀 Notebook 结构</title><link rel="stylesheet" href="module.css"></head>
+<body><main class="shell">
+  <a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+  <section class="hero"><p class="eyebrow">Portfolio</p><h1>优秀 Kaggle / Portfolio Notebook 结构</h1><p>你不需要一开始就写得像论文，但需要让 reviewer 在 60 秒内看懂问题、数据、方法、结论和限制。</p></section>
+  <section class="grid"><article class="card"><h2>可以阅读的优秀示例</h2><ul><li><a href="https://www.kaggle.com/code/startupsci/titanic-data-science-solutions" target="_blank" rel="noreferrer">Kaggle: Titanic Data Science Solutions</a>：经典 beginner-to-portfolio notebook，结构清楚。</li><li><a href="https://www.kaggle.com/learn/pandas" target="_blank" rel="noreferrer">Kaggle Learn: Pandas</a>：适合模仿清晰、短小的解释方式。</li><li><a href="https://www.kaggle.com/learn/data-visualization" target="_blank" rel="noreferrer">Kaggle Learn: Data Visualization</a>：适合学习图表选择和图下注释。</li></ul></article><article class="card"><h2>模仿时不要模仿什么</h2><ul><li>不要复制代码或文字。</li><li>不要堆 30 张图没有 takeaway。</li><li>不要把模型分数放在最前面，先讲问题和数据。</li></ul></article></section>
+  <section class="problems"><article class="problem"><div class="problem-head"><h2>经典结构答案</h2><label class="done"><input type="checkbox"> 完成后显示结构</label></div><p class="prompt">用这个结构重写你的 EDA 或 modeling notebook。</p><div class="answer"><pre><code># 1. Executive summary
+- One paragraph: question, dataset, main finding, recommendation.
+
+# 2. Problem framing
+- What decision would this analysis support?
+- What metric matters?
+
+# 3. Data description
+- Rows, columns, unit of observation.
+- Data source and collection limitations.
+
+# 4. Data quality
+- Missingness, duplicates, outliers, type issues.
+- Cleaning decisions and why.
+
+# 5. Exploratory analysis
+- 4-6 charts max.
+- Each chart has one takeaway sentence.
+
+# 6. Modeling or deeper analysis
+- Baseline first.
+- Features, validation strategy, metrics.
+- Error analysis.
+
+# 7. Recommendation
+- What should the stakeholder do?
+- What is the expected impact?
+
+# 8. Limitations and next steps
+- Biases, missing data, causality limits.
+- What data or experiment would improve confidence?</code></pre><p>一个强 notebook 的判断标准：别人不运行代码，只读 markdown 和图，也能理解你的分析。</p></div></article></section>
+  <section class="summary"><h2>中英文表达模板</h2><ul><li>中文：本分析旨在回答 ___，主要发现是 ___，因此建议 ___，但限制是 ___。</li><li>English: This analysis investigates ___. The key finding is ___. I recommend ___, with the caveat that ___.</li></ul></section>
+</main></body></html>

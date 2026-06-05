@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GroupBy 小题 12 道</title>
+  <link rel="stylesheet" href="module.css" />
+</head>
+<body>
+  <main class="shell">
+    <a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+    <section class="hero">
+      <p class="eyebrow">Pandas GroupBy · 12 Questions</p>
+      <h1>12 个 GroupBy 问题</h1>
+      <p>围绕同一张 orders 表训练 groupby 的高频模式：单组、多组、named aggregation、transform、ranking、share of total、cohort。材料沿用 Pandas 小题页面的 <code>orders</code> 和 <code>users</code>。</p>
+    </section>
+    <section class="card">
+      <h2>做题前需要会</h2>
+      <ul>
+        <li><code>groupby(["a", "b"]).agg(...)</code> 多键聚合</li>
+        <li><code>reset_index()</code> 与保留 MultiIndex 的区别</li>
+        <li><code>transform()</code> 做组内比例、组内均值差</li>
+        <li><code>rank()</code> 和 <code>sort_values()</code> 的 top-N 语义</li>
+      </ul>
+    </section>
+    <section class="problems">
+      <article class="problem"><div class="problem-head"><h2>1. 每个 region 的总收入</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">输出 <code>region, revenue</code>，按 revenue 降序。</p><div class="answer"><pre><code>orders.groupby("region", as_index=False).agg(revenue=("amount", "sum")).sort_values("revenue", ascending=False)</code></pre><p><code>as_index=False</code> 让输出直接是普通表，适合继续 merge 或导出。</p></div></article>
+      <article class="problem"><div class="problem-head"><h2>2. region × category 的订单数</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">按两个键统计订单数。</p><div class="answer"><pre><code>orders.groupby(["region", "category"], as_index=False).agg(n_orders=("order_id", "count"))</code></pre><p>多键 groupby 输出每个组合一行。</p></div></article>
+      <article class="problem"><div class="problem-head"><h2>3. 每个用户的 AOV</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">AOV = average order value。</p><div class="answer"><pre><code>orders.groupby("user_id", as_index=False).agg(aov=("amount", "mean"), n_orders=("order_id", "count"))</code></pre><p>同时输出订单数能避免误读：一个订单的高 AOV 不一定代表稳定高价值用户。</p></div></article>
+      <article class="problem"><div class="problem-head"><h2>4. 每个 region 的收入占比</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">新增 <code>share</code> 列。</p><div class="answer"><pre><code>rev = orders.groupby("region", as_index=False).agg(revenue=("amount", "sum"))
+rev["share"] = rev["revenue"] / rev["revenue"].sum()</code></pre><p>占比题经常用于 dashboard 和 business readout。</p></div></article>
+      <article class="problem"><div class="problem-head"><h2>5. 订单金额与品类均值的差</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">每行新增 <code>diff_from_category_mean</code>。</p><div class="answer"><pre><code>orders2 = orders.copy()
+orders2["category_mean"] = orders2.groupby("category")["amount"].transform("mean")
+orders2["diff_from_category_mean"] = orders2["amount"] - orders2["category_mean"]</code></pre><p><code>transform</code> 是“组统计量回填到每一行”的核心工具。</p></div></article>
+      <article class="problem"><div class="problem-head"><h2>6. 每个 region 的 top category</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">按收入找每个 region 的第一品类。</p><div class="answer"><pre><code>tmp = orders.groupby(["region", "category"], as_index=False).agg(revenue=("amount", "sum"))
+ans = tmp.sort_values(["region", "revenue"], ascending=[True, False]).drop_duplicates("region")</code></pre><p>先聚合，再排序，再每组取第一。</p></div></article>
+      <article class="problem"><div class="problem-head"><h2>7. 每个用户第一笔订单日期</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">输出 <code>user_id, first_order_at</code>。</p><div class="answer"><pre><code>orders.assign(ordered_at=pd.to_datetime(orders["ordered_at"])).groupby("user_id", as_index=False).agg(first_order_at=("ordered_at", "min"))</code></pre><p>日期先转类型再 min，语义更稳。</p></div></article>
+      <article class="problem"><div class="problem-head"><h2>8. 复购用户数</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">统计订单数大于 1 的用户数量。</p><div class="answer"><pre><code>order_counts = orders.groupby("user_id").size()
+n_repeat_users = (order_counts > 1).sum()</code></pre><p><code>size()</code> 统计行数，不受某列缺失影响。</p></div></article>
+      <article class="problem"><div class="problem-head"><h2>9. 每个渠道的学生用户收入</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">先 merge users，再只看学生。</p><div class="answer"><pre><code>merged = orders.merge(users, on="user_id", how="left")
+ans = merged.query("is_student == True").groupby("signup_channel", as_index=False).agg(revenue=("amount", "sum"))</code></pre><p>需要用户属性时，先确认 join 粒度是一对多还是多对多。</p></div></article>
+      <article class="problem"><div class="problem-head"><h2>10. 每天订单数</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">按日期统计订单数。</p><div class="answer"><pre><code>orders.assign(ordered_at=pd.to_datetime(orders["ordered_at"])).groupby("ordered_at", as_index=False).agg(n_orders=("order_id", "count"))</code></pre><p>时间序列分析的第一步是统一日期粒度。</p></div></article>
+      <article class="problem"><div class="problem-head"><h2>11. 每个 region 中 tech 的收入占比</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">输出 region 和 tech_share。</p><div class="answer"><pre><code>tmp = orders.assign(is_tech_amount=orders["amount"].where(orders["category"].eq("tech"), 0))
+ans = tmp.groupby("region", as_index=False).agg(
+    tech_revenue=("is_tech_amount", "sum"),
+    total_revenue=("amount", "sum")
+)
+ans["tech_share"] = ans["tech_revenue"] / ans["total_revenue"]</code></pre><p>条件聚合可以先建辅助列，逻辑更清楚。</p></div></article>
+      <article class="problem"><div class="problem-head"><h2>12. 用一句话解释结果</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div><p class="prompt">选择你上面任意一个结果表，写一句英文解释“每一行代表什么”。</p><div class="answer"><p>示例：Each row represents one region, with total completed order revenue and the share contributed by tech orders. 面试时这句话能防止你只讲代码、不讲业务含义。</p></div></article>
+    </section>
+    <section class="summary"><h2>知识点总结</h2><ul><li>GroupBy 的本质是定义粒度：每一行代表一个 user、一天、一个 region，还是一个组合。</li><li><code>agg</code> 产生缩短后的表；<code>transform</code> 保持原表长度。</li><li>面试回答里永远补一句 metric definition。</li></ul></section>
+  </main>
+</body>
+</html>

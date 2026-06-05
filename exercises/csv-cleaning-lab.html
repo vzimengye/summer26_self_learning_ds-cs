@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CSV 清洗 Mini Lab</title>
+  <link rel="stylesheet" href="module.css" />
+</head>
+<body>
+  <main class="shell">
+    <a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+    <section class="hero">
+      <p class="eyebrow">Mini Lab · Cleaning Notebook</p>
+      <h1>500-1000 行 CSV 清洗 Mini Lab</h1>
+      <p>目标是做出一份 Data 100 / data analyst portfolio 风格的清洗 notebook：读入脏数据，解释每个 cleaning decision，输出干净表和 3 个初步 insight。</p>
+      <div class="meta"><span class="pill">预计 2-3 小时</span><span class="pill">可放进 GitHub</span><span class="pill">含完整答案</span></div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Lab 具体题目</h2>
+        <ul>
+          <li>生成一个 720 行的 campus marketplace 订单 CSV。</li>
+          <li>修复金额格式、日期、重复订单、缺失类别、异常高价。</li>
+          <li>输出 clean_orders.csv。</li>
+          <li>回答：哪个品类收入最高？哪个渠道退款率最高？学生用户平均客单价是否更高？</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>你需要的材料</h2>
+        <p>在 notebook 第一个 cell 运行下面生成器，得到 <code>messy_orders.csv</code>。这样你不依赖外部文件，也能稳定复现。</p>
+<pre><code>import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(42)
+n = 720
+df = pd.DataFrame({
+    "order_id": np.arange(10000, 10000 + n),
+    "user_id": rng.integers(1, 220, n),
+    "ordered_at": pd.Timestamp("2026-05-01") + pd.to_timedelta(rng.integers(0, 45, n), unit="D"),
+    "category": rng.choice(["books", "tech", "food", "tickets", None], n, p=[.24,.22,.28,.21,.05]),
+    "channel": rng.choice(["search", "social", "referral", "email"], n),
+    "is_student": rng.choice([True, False], n, p=[.62, .38]),
+    "status": rng.choice(["complete", "complete", "complete", "refund"], n),
+    "amount": np.round(rng.gamma(2.0, 32.0, n), 2)
+})
+df.loc[rng.choice(n, 20, replace=False), "amount"] *= 12
+df.loc[rng.choice(n, 25, replace=False), "amount"] = np.nan
+df.loc[rng.choice(n, 40, replace=False), "amount"] = "$" + df["amount"].round(2).astype(str)
+df.loc[rng.choice(n, 16, replace=False), "ordered_at"] = "bad_date"
+df = pd.concat([df, df.sample(12, random_state=7)], ignore_index=True)
+df.to_csv("messy_orders.csv", index=False)</code></pre>
+      </article>
+    </section>
+
+    <section class="problems">
+      <article class="problem">
+        <div class="problem-head"><h2>1. 完成 cleaning notebook</h2><label class="done"><input type="checkbox"> 完成后显示答案</label></div>
+        <p class="prompt">写一个 notebook，按“读入 → 诊断 → 清洗 → 验证 → insight”的结构完成。每个 cleaning decision 前写一句理由。</p>
+        <div class="answer">
+          <h3>完整参考答案</h3>
+<pre><code>import pandas as pd
+import numpy as np
+
+raw = pd.read_csv("messy_orders.csv")
+
+# 1. 去重：同一个 order_id 只能代表一笔订单。
+orders = raw.drop_duplicates(subset=["order_id"]).copy()
+
+# 2. 金额清洗：去掉 $，转数值；无法解析的变成 NaN。
+orders["amount_clean"] = (
+    orders["amount"].astype(str).str.replace("$", "", regex=False)
+)
+orders["amount_clean"] = pd.to_numeric(orders["amount_clean"], errors="coerce")
+
+# 3. 日期清洗：bad_date 转 NaT，然后后续分析只使用有有效日期的订单。
+orders["ordered_at_clean"] = pd.to_datetime(orders["ordered_at"], errors="coerce")
+
+# 4. 类别缺失：标成 unknown，而不是悄悄删除，避免低估总量。
+orders["category_clean"] = orders["category"].fillna("unknown")
+
+# 5. 异常高价：不删除，先 winsorize 到 99 分位，保留异常标记供分析。
+p99 = orders["amount_clean"].quantile(0.99)
+orders["is_amount_outlier"] = orders["amount_clean"] > p99
+orders["amount_winsorized"] = orders["amount_clean"].clip(upper=p99)
+
+# 6. 丢弃无法完成关键分析的行：金额或日期缺失。
+clean = orders.dropna(subset=["amount_clean", "ordered_at_clean"]).copy()
+
+clean.to_csv("clean_orders.csv", index=False)
+
+category_revenue = (
+    clean.query("status == 'complete'")
+    .groupby("category_clean")["amount_winsorized"]
+    .sum()
+    .sort_values(ascending=False)
+)
+
+refund_rate = (
+    clean.assign(is_refund=clean["status"].eq("refund"))
+    .groupby("channel")["is_refund"]
+    .mean()
+    .sort_values(ascending=False)
+)
+
+student_aov = (
+    clean.query("status == 'complete'")
+    .groupby("is_student")["amount_winsorized"]
+    .mean()
+)
+
+category_revenue, refund_rate, student_aov</code></pre>
+          <p><strong>解释：</strong>这个答案保留了分析可追溯性：原始 amount 不覆盖，新增 clean 列；异常值不直接删，而是标记并 winsorize；类别缺失不删除，因为删除会改变品类收入分布。</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="summary">
+      <h2>知识点总结</h2>
+      <ul>
+        <li>清洗不是“让代码不报错”，而是让每个决策可解释、可复现、不会偷偷改变问题。</li>
+        <li>真实 data job 很看重 data quality report：缺失比例、重复键、异常值、日期解析失败。</li>
+        <li>Portfolio notebook 要有 narrative：你发现了什么、为什么可信、有什么限制。</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

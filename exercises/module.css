@@ -1,0 +1,263 @@
+* { box-sizing: border-box; }
+
+:root {
+  --ink: #17212b;
+  --muted: #617386;
+  --line: #dce5ea;
+  --paper: #fbfbf7;
+  --panel: #ffffff;
+  --deep: #24415d;
+  --sage: #5f8f7a;
+  --coral: #d56f57;
+  --gold: #d8a94f;
+  --mint: #e7f2eb;
+  --blue: #e8eef6;
+  --rose: #faece8;
+  --code: #101820;
+  --radius: 8px;
+  --shadow: 0 16px 38px rgba(23, 33, 43, 0.10);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background:
+    linear-gradient(90deg, rgba(36, 65, 93, 0.04) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(36, 65, 93, 0.04) 1px, transparent 1px),
+    var(--paper);
+  background-size: 28px 28px;
+  font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  line-height: 1.55;
+}
+
+a { color: var(--deep); text-underline-offset: 3px; }
+
+.shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  color: var(--deep);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.hero, .card, .problem {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.hero {
+  padding: 26px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 8px;
+  background: linear-gradient(90deg, var(--sage), var(--gold), var(--coral), var(--deep));
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 54px);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.hero p {
+  max-width: 820px;
+  margin: 14px 0 0;
+  color: #39495a;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.card {
+  box-shadow: none;
+  padding: 18px;
+}
+
+.card h2, .problem h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+
+.card ul { margin: 0; padding-left: 20px; }
+
+.lesson {
+  display: grid;
+  gap: 12px;
+}
+
+.lesson-block {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #ffffff;
+}
+
+.lesson-block h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.lesson-block p {
+  margin: 7px 0;
+}
+
+.lesson-block ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pill {
+  border-radius: 999px;
+  background: var(--blue);
+  color: var(--deep);
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.problems {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.problem {
+  box-shadow: none;
+  padding: 18px;
+}
+
+.problem-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: start;
+}
+
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--mint);
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--sage);
+}
+
+.prompt {
+  margin: 10px 0;
+  color: #2e3e4e;
+}
+
+pre {
+  overflow-x: auto;
+  margin: 10px 0;
+  padding: 13px;
+  border-radius: var(--radius);
+  background: var(--code);
+  color: #eef6f2;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+code {
+  font-family: "Cascadia Mono", Consolas, Menlo, monospace;
+}
+
+.answer {
+  display: none;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: #f3f7f4;
+  border: 1px solid #cfe1d6;
+}
+
+.problem:has(input[type="checkbox"]:checked) .answer {
+  display: block;
+}
+
+.answer h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.summary {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: var(--radius);
+  background: var(--deep);
+  color: white;
+}
+
+.summary h2 { margin: 0 0 10px; font-size: 20px; }
+.summary ul { margin: 0; padding-left: 20px; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  background: white;
+  font-size: 13px;
+}
+
+th, td {
+  border: 1px solid var(--line);
+  padding: 7px;
+  text-align: left;
+}
+
+th { background: var(--blue); }
+
+@media (max-width: 760px) {
+  .grid { grid-template-columns: 1fr; }
+  .problem-head { display: block; }
+  .done { margin-top: 8px; }
+}

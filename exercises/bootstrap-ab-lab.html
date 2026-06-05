@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bootstrap + A/B Test Lab</title><link rel="stylesheet" href="module.css"></head>
+<body><main class="shell"><a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+<section class="hero"><p class="eyebrow">Data 100 Inference</p><h1>Bootstrap + A/B Test Lab</h1><p>对应 Data 100 的 Sampling、Bootstrap、Inference。目标是能把“统计显著”讲成产品/业务可理解的结论。</p><div class="meta"><span class="pill"><a href="https://ds100.org/sp26/lectures/09/" target="_blank" rel="noreferrer">Data 100 Sampling</a></span><span class="pill"><a href="https://ds100.org/sp26/lectures/20/" target="_blank" rel="noreferrer">Data 100 Parameter Inference</a></span></div></section>
+<section class="grid"><article class="card"><h2>Lab 题目</h2><ul><li>估计新 onboarding 对 D7 retention 的提升。</li><li>用 bootstrap 给 retention difference 做 95% CI。</li><li>写 readout：是否 ship？风险是什么？</li></ul></article><article class="card"><h2>材料</h2><pre><code>import numpy as np, pandas as pd
+rng = np.random.default_rng(7)
+n = 1200
+ab = pd.DataFrame({
+  "variant": np.repeat(["control", "treatment"], n//2),
+  "retained_d7": np.r_[rng.binomial(1, .31, n//2), rng.binomial(1, .35, n//2)],
+  "crashed": np.r_[rng.binomial(1, .018, n//2), rng.binomial(1, .021, n//2)]
+})</code></pre></article></section>
+<section class="problems"><article class="problem"><div class="problem-head"><h2>完整答案</h2><label class="done"><input type="checkbox"> 完成后显示答案</label></div><p class="prompt">计算 uplift、bootstrap CI，并写结论。</p><div class="answer"><pre><code>def diff_retention(df):
+    rates = df.groupby("variant")["retained_d7"].mean()
+    return rates["treatment"] - rates["control"]
+
+obs = diff_retention(ab)
+boot = []
+for _ in range(5000):
+    sample = ab.sample(len(ab), replace=True)
+    boot.append(diff_retention(sample))
+
+ci = np.percentile(boot, [2.5, 97.5])
+crash = ab.groupby("variant")["crashed"].mean()
+obs, ci, crash</code></pre><p><strong>解释：</strong>如果 CI 全部大于 0，说明 retention lift 在抽样不确定性下仍较稳定。最终是否 ship 还要看 crash guardrail 是否有实际风险。</p><p><strong>Readout:</strong> Treatment improved D7 retention by about X percentage points, with a 95% bootstrap CI of [L, U]. Crash rate did not show a practically meaningful increase, so I would recommend a gradual rollout with monitoring.</p></div></article></section>
+<section class="summary"><h2>知识点总结</h2><ul><li>Bootstrap 是“从样本重采样来估计统计量不确定性”。</li><li>A/B readout 必须同时报告 effect size、CI、guardrails。</li><li>不要只说显著；要说是否值得上线。</li></ul></section>
+</main></body></html>

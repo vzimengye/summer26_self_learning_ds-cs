@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OLS + Gradient Descent Lab</title><link rel="stylesheet" href="module.css"></head>
+<body><main class="shell"><a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+<section class="hero"><p class="eyebrow">Data 100 + CS189</p><h1>OLS + Gradient Descent Lab</h1><p>从 Data 100 的 OLS/GD 到 CS189 的 optimization 直觉：你要能解释 loss、gradient、learning rate 和收敛。</p><div class="meta"><span class="pill"><a href="https://ds100.org/sp26/lectures/12/" target="_blank" rel="noreferrer">Data 100 OLS</a></span><span class="pill"><a href="https://ds100.org/sp26/lectures/13/" target="_blank" rel="noreferrer">Data 100 GD I</a></span><span class="pill"><a href="https://eecs189.org/sp26/" target="_blank" rel="noreferrer">CS189</a></span></div></section>
+<section class="problems"><article class="problem"><div class="problem-head"><h2>Lab 题目与答案</h2><label class="done"><input type="checkbox"> 完成后显示答案</label></div><p class="prompt">用 NumPy 从零实现 linear regression gradient descent，并和 sklearn 对照。</p><div class="answer"><pre><code>import numpy as np
+from sklearn.linear_model import LinearRegression
+
+rng = np.random.default_rng(0)
+n = 200
+x = rng.normal(size=n)
+X = np.c_[np.ones(n), x]
+y = 2.0 + 3.5 * x + rng.normal(scale=.7, size=n)
+
+def mse(X, y, w):
+    r = X @ w - y
+    return np.mean(r ** 2)
+
+def grad(X, y, w):
+    return (2 / len(y)) * X.T @ (X @ w - y)
+
+w = np.zeros(2)
+lr = 0.05
+history = []
+for _ in range(1000):
+    w -= lr * grad(X, y, w)
+    history.append(mse(X, y, w))
+
+sk = LinearRegression(fit_intercept=False).fit(X, y)
+w, sk.coef_, history[-1]</code></pre><p><strong>解释：</strong><code>X @ w</code> 是预测，<code>X @ w - y</code> 是 residual，gradient 告诉你往哪个方向调权重能最快降低 loss。learning rate 太大会震荡，太小会收敛慢。</p></div></article></section>
+<section class="summary"><h2>CS189 直觉</h2><ul><li>Optimization 不是背公式，而是理解 loss surface 上如何移动。</li><li>Feature scaling 会改变 GD 的收敛速度。</li><li>Convex loss 下，线性回归有全局最优；复杂模型未必。</li></ul></section>
+</main></body></html>

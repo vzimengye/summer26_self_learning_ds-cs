@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Classification + Error Analysis</title><link rel="stylesheet" href="module.css"></head>
+<body><main class="shell"><a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+<section class="hero"><p class="eyebrow">Logistic Regression</p><h1>分类项目 + Error Analysis</h1><p>对应 Data 100 Logistic Regression，也承接 CS189 分类直觉。目标是能解释 threshold、precision/recall、错误成本和 fairness/privacy notes。</p><div class="meta"><span class="pill"><a href="https://ds100.org/sp26/lectures/23/" target="_blank" rel="noreferrer">Data 100 Logistic Regression</a></span><span class="pill"><a href="https://eecs189.org/sp26/" target="_blank" rel="noreferrer">CS189 Classification</a></span></div></section>
+<section class="problems"><article class="problem"><div class="problem-head"><h2>完整答案结构</h2><label class="done"><input type="checkbox"> 完成后显示结构</label></div><p class="prompt">做 spam/ham 或 churn 分类项目，输出 README。</p><div class="answer"><pre><code>README:
+1. Problem: What decision does the classifier support?
+2. Data: unit, labels, class balance.
+3. Baseline: majority class and simple logistic regression.
+4. Features: TF-IDF or behavior aggregates.
+5. Metrics: precision, recall, F1, ROC-AUC; choose based on error cost.
+6. Threshold analysis: show confusion matrix at 2-3 thresholds.
+7. Error analysis: inspect false positives and false negatives.
+8. Fairness/privacy: what sensitive attributes are absent/present? what harm is possible?
+9. Recommendation: deploy, collect more labels, or use human review.</code></pre><p><strong>经典解释：</strong>If false positives are more costly, I would choose a higher threshold to improve precision. If false negatives are more costly, I would lower the threshold to improve recall.</p></div></article></section>
+<section class="summary"><h2>中英文模板</h2><ul><li>中文：我选择 ___ 指标，因为在这个业务里 ___ 错误更贵。</li><li>English: I optimize for ___ because the cost of ___ is higher in this context.</li></ul></section>
+</main></body></html>

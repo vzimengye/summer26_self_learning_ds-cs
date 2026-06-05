@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Visualization 6 图练习</title><link rel="stylesheet" href="module.css"></head>
+<body><main class="shell">
+  <a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+  <section class="hero"><p class="eyebrow">EDA · Visualization</p><h1>6 张图 + 每张一句 takeaway</h1><p>这页帮你把“画图”变成“用图回答问题”。Data 100、DSS case、data analytics 面试都需要这个表达能力。</p></section>
+  <section class="grid"><article class="card"><h2>做题前需要会</h2><ul><li>histogram, bar chart, box plot, scatter plot, line chart</li><li>什么时候用 count，什么时候用 rate</li><li>axis label、title、legend 和 takeaway</li></ul></article><article class="card"><h2>材料</h2><p>使用 <a href="csv-cleaning-lab.html">CSV 清洗 Mini Lab</a> 的 <code>clean_orders.csv</code>。</p></article></section>
+  <section class="problems">
+    <article class="problem"><div class="problem-head"><h2>完成 6 张图</h2><label class="done"><input type="checkbox"> 完成后显示答案</label></div><p class="prompt">画：金额分布、品类收入、渠道退款率、每日订单数、学生 vs 非学生 AOV、金额与日期散点图。每张图下面写一句 takeaway。</p><div class="answer"><pre><code>import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("clean_orders.csv", parse_dates=["ordered_at_clean"])
+
+sns.histplot(df["amount_winsorized"], bins=30)
+plt.title("Order amount distribution")
+plt.xlabel("Winsorized amount")
+plt.show()
+
+cat_rev = df.query("status == 'complete'").groupby("category_clean", as_index=False)["amount_winsorized"].sum()
+sns.barplot(data=cat_rev, x="category_clean", y="amount_winsorized")
+plt.title("Revenue by category")
+plt.show()
+
+refund = df.assign(is_refund=df["status"].eq("refund")).groupby("channel", as_index=False)["is_refund"].mean()
+sns.barplot(data=refund, x="channel", y="is_refund")
+plt.title("Refund rate by channel")
+plt.show()
+
+daily = df.groupby("ordered_at_clean", as_index=False).size()
+sns.lineplot(data=daily, x="ordered_at_clean", y="size")
+plt.title("Daily order volume")
+plt.show()
+
+sns.boxplot(data=df.query("status == 'complete'"), x="is_student", y="amount_winsorized")
+plt.title("AOV distribution by student status")
+plt.show()
+
+sns.scatterplot(data=df, x="ordered_at_clean", y="amount_winsorized", hue="category_clean", alpha=.55)
+plt.title("Order amount over time")
+plt.show()</code></pre><p>示例 takeaway：Tech contributes the highest revenue, but the scatter plot shows several large transactions were winsorized, so revenue comparisons should mention outlier handling.</p></div></article>
+  </section>
+  <section class="summary"><h2>知识点总结</h2><ul><li>图表选择要匹配问题：分布用 hist/box，类别比较用 bar，时间趋势用 line。</li><li>每张图必须回答一个问题，不能只说“如图所示”。</li><li>case 面试中，图后面要接 next step：需要更多数据验证什么。</li></ul></section>
+</main></body></html>

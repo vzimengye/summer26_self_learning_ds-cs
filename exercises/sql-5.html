@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SQL 小题 5 道</title>
+  <link rel="stylesheet" href="module.css" />
+</head>
+<body>
+  <main class="shell">
+    <a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+    <section class="hero">
+      <p class="eyebrow">SQL Drill · 5 Questions</p>
+      <h1>SQL 小题 5 道</h1>
+      <p>这 5 题覆盖北美数据岗最常见 SQL 面试模式：filter + aggregate、join、anti-join、window ranking、retention。题型参考 LeetCode SQL 50、HackerRank SQL practice、Mode SQL tutorial 的常见类别，题目为原创。</p>
+      <div class="meta">
+        <span class="pill">预计 45-75 分钟</span>
+        <span class="pill">SQLite / Postgres 均可</span>
+        <span class="pill">答案可展开</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>做题前需要会</h2>
+        <ul>
+          <li><code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>LIMIT</code></li>
+          <li><code>GROUP BY</code>, <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>HAVING</code></li>
+          <li><code>INNER JOIN</code>, <code>LEFT JOIN</code>, null handling</li>
+          <li><code>ROW_NUMBER()</code>, <code>RANK()</code>, <code>PARTITION BY</code></li>
+          <li>cohort / retention 的日期连接思维</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>材料</h2>
+<pre><code>-- users(user_id, signup_date, channel)
+-- events(user_id, event_date, event_name)
+-- purchases(order_id, user_id, order_date, amount)
+
+-- 可用任意 SQL playground 建表；日期函数按平台微调。</code></pre>
+        <p>延伸练习：<a href="https://leetcode.com/studyplan/top-sql-50/" target="_blank" rel="noreferrer">LeetCode SQL 50</a>、<a href="https://www.hackerrank.com/domains/sql" target="_blank" rel="noreferrer">HackerRank SQL</a>。</p>
+      </article>
+    </section>
+
+    <section class="problems">
+      <article class="problem">
+        <div class="problem-head"><h2>1. 高价值用户</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div>
+        <p class="prompt">找出总消费超过 300 的用户，输出 <code>user_id</code>, <code>total_spend</code>, <code>n_orders</code>，按总消费降序。</p>
+        <div class="answer">
+<pre><code>SELECT
+  user_id,
+  SUM(amount) AS total_spend,
+  COUNT(*) AS n_orders
+FROM purchases
+GROUP BY user_id
+HAVING SUM(amount) > 300
+ORDER BY total_spend DESC;</code></pre>
+          <p><code>WHERE</code> 过滤行，<code>HAVING</code> 过滤聚合后的组。这是 SQL 面试第一个高频坑。</p>
+        </div>
+      </article>
+
+      <article class="problem">
+        <div class="problem-head"><h2>2. 渠道收入</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div>
+        <p class="prompt">按注册渠道统计用户数、购买用户数、总收入。</p>
+        <div class="answer">
+<pre><code>SELECT
+  u.channel,
+  COUNT(DISTINCT u.user_id) AS n_users,
+  COUNT(DISTINCT p.user_id) AS n_buyers,
+  COALESCE(SUM(p.amount), 0) AS revenue
+FROM users u
+LEFT JOIN purchases p
+  ON u.user_id = p.user_id
+GROUP BY u.channel
+ORDER BY revenue DESC;</code></pre>
+          <p>必须用 left join 才能保留没有购买的用户，否则购买率会被高估。</p>
+        </div>
+      </article>
+
+      <article class="problem">
+        <div class="problem-head"><h2>3. 注册后没激活的用户</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div>
+        <p class="prompt">找出注册后从未触发 <code>'activate'</code> 事件的用户。</p>
+        <div class="answer">
+<pre><code>SELECT u.user_id
+FROM users u
+LEFT JOIN events e
+  ON u.user_id = e.user_id
+ AND e.event_name = 'activate'
+WHERE e.user_id IS NULL;</code></pre>
+          <p>这是 anti-join 模式。事件条件要放在 <code>ON</code> 里；如果放进 <code>WHERE</code>，left join 会被意外变成 inner join 的效果。</p>
+        </div>
+      </article>
+
+      <article class="problem">
+        <div class="problem-head"><h2>4. 每个渠道消费最高的前 2 名用户</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div>
+        <p class="prompt">输出每个 <code>channel</code> 中总消费最高的前 2 名用户。</p>
+        <div class="answer">
+<pre><code>WITH spend AS (
+  SELECT
+    u.channel,
+    u.user_id,
+    SUM(p.amount) AS total_spend
+  FROM users u
+  JOIN purchases p ON u.user_id = p.user_id
+  GROUP BY u.channel, u.user_id
+),
+ranked AS (
+  SELECT
+    *,
+    ROW_NUMBER() OVER (
+      PARTITION BY channel
+      ORDER BY total_spend DESC
+    ) AS rn
+  FROM spend
+)
+SELECT channel, user_id, total_spend
+FROM ranked
+WHERE rn <= 2;</code></pre>
+          <p>Top-N per group 是 window function 高频题。若要并列都保留，把 <code>ROW_NUMBER</code> 换成 <code>RANK</code>。</p>
+        </div>
+      </article>
+
+      <article class="problem">
+        <div class="problem-head"><h2>5. 次日留存</h2><label class="done"><input type="checkbox"> 完成后显示解释</label></div>
+        <p class="prompt">计算每个注册日期的 D1 retention：注册当天用户中，有多少人在注册后第 1 天发生任意事件。</p>
+        <div class="answer">
+<pre><code>SELECT
+  u.signup_date,
+  COUNT(DISTINCT u.user_id) AS cohort_size,
+  COUNT(DISTINCT e.user_id) AS retained_users,
+  1.0 * COUNT(DISTINCT e.user_id) / COUNT(DISTINCT u.user_id) AS d1_retention
+FROM users u
+LEFT JOIN events e
+  ON u.user_id = e.user_id
+ AND e.event_date = DATE(u.signup_date, '+1 day') -- SQLite syntax
+GROUP BY u.signup_date
+ORDER BY u.signup_date;</code></pre>
+          <p>Postgres 可写 <code>u.signup_date + INTERVAL '1 day'</code>。retention 题的本质是 cohort 表：分母来自 cohort，分子来自未来行为匹配。</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="summary">
+      <h2>知识点总结</h2>
+      <ul>
+        <li>数据岗 SQL 面试最爱考“分母是否正确”：left join、distinct、cohort size。</li>
+        <li>写复杂题先用 CTE 拆层：基础表 → 聚合表 → 排名/过滤。</li>
+        <li>每题完成后都要能说出输出表每一行的业务含义。</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

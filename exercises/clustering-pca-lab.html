@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Clustering + PCA Lab</title><link rel="stylesheet" href="module.css"></head>
+<body><main class="shell"><a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+<section class="hero"><p class="eyebrow">Unsupervised Learning</p><h1>Clustering + PCA Lab</h1><p>对应 Data 100 Clustering/PCA 和 CS189 unsupervised learning。目标是学会 segmentation 的正确表达：发现结构，不声称因果。</p><div class="meta"><span class="pill"><a href="https://ds100.org/sp26/lectures/25/" target="_blank" rel="noreferrer">Data 100 Clustering</a></span><span class="pill"><a href="https://ds100.org/sp26/lectures/26/" target="_blank" rel="noreferrer">Data 100 PCA</a></span><span class="pill"><a href="https://eecs189.org/sp26/" target="_blank" rel="noreferrer">CS189 Unsupervised</a></span></div></section>
+<section class="problems"><article class="problem"><div class="problem-head"><h2>Lab 标准答案结构</h2><label class="done"><input type="checkbox"> 完成后显示结构</label></div><p class="prompt">选择一个用户/商品数据集，做 segmentation。</p><div class="answer"><pre><code>1. Define segmentation goal.
+2. Select behavioral features, not IDs.
+3. Standardize features before distance-based clustering.
+4. Try k = 2..8 and inspect inertia/silhouette.
+5. Fit KMeans and profile clusters.
+6. Use PCA only for visualization or dimensionality reduction.
+7. Name clusters by observed behavior, not stereotypes.
+8. Recommend one action per cluster.
+9. Limitation: clusters are descriptive and may be unstable.</code></pre><p><strong>解释：</strong>K-means 依赖距离，所以 scaling 很关键。PCA 的 component 是线性组合，不要把它过度解释成单一真实因素。</p></div></article></section>
+<section class="summary"><h2>面试表达</h2><ul><li>中文：聚类帮助我们发现行为相似的群体，但不能证明某个特征导致某种行为。</li><li>English: Clustering is useful for segmentation, but the clusters are descriptive rather than causal.</li></ul></section>
+</main></body></html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI SWE RAG 项目</title><link rel="stylesheet" href="module.css"></head>
+<body><main class="shell"><a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+  <section class="hero"><p class="eyebrow">AI SWE Project</p><h1>RAG / Data Assistant 项目规格</h1><p>目标不是“套 API”，而是做一个能展示工程判断的 AI app：检索、引用、拒答、评估、部署。</p></section>
+  <section class="grid"><article class="card"><h2>项目题目</h2><ul><li>Campus DS Assistant：输入 Data 100 / recruiting / DSS 文档，回答学习和申请问题。</li><li>必须有引用来源，不能凭空回答。</li><li>必须有 20 条 eval questions。</li><li>必须有 README 和 demo。</li></ul></article><article class="card"><h2>技术知识</h2><ul><li>Chunking：按标题/段落切，不要随便每 500 字切。</li><li>Embeddings：把文本变成向量以做相似度检索。</li><li>Retrieval：top-k、score threshold、rerank 可选。</li><li>Generation：把 retrieved context 放进 prompt。</li><li>Evaluation：faithfulness、answer relevance、latency、cost。</li></ul></article></section>
+  <section class="problems"><article class="problem"><div class="problem-head"><h2>完整答案结构</h2><label class="done"><input type="checkbox"> 完成后显示规格</label></div><p class="prompt">按这个规格实现项目。</p><div class="answer"><pre><code>Architecture:
+User question
+→ Query embedding
+→ Vector search over course/recruiting docs
+→ Select top chunks with source URLs
+→ LLM answer with citations
+→ Refuse if context is insufficient
+→ Log question, retrieved chunks, latency, cost
+
+README sections:
+1. Problem and user
+2. Data sources
+3. Architecture
+4. Retrieval strategy
+5. Evaluation set and results
+6. Failure modes
+7. Demo and setup
+
+Eval table columns:
+question | expected_source | answer_correct | citation_correct | failure_reason</code></pre></div></article></section>
+  <section class="summary"><h2>面试讲法</h2><ul><li>中文：我不是只调用 LLM，而是设计了检索、引用、拒答和评估闭环。</li><li>English: I focused on reliability, not just generation: retrieval quality, citation faithfulness, refusal behavior, and evaluation.</li></ul></section>
+</main></body></html>

@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026 Summer DS + AI SWE Plan</title>
+  <style>
+    :root {
+      --ink: #17212b;
+      --muted: #607082;
+      --line: #dce5ea;
+      --paper: #fbfbf7;
+      --panel: #ffffff;
+      --sage: #5f8f7a;
+      --deep: #24415d;
+      --coral: #d56f57;
+      --gold: #d8a94f;
+      --mint: #e7f2eb;
+      --blue: #e8eef6;
+      --rose: #faece8;
+      --shadow: 0 18px 44px rgba(23, 33, 43, 0.10);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(36, 65, 93, 0.04) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(36, 65, 93, 0.04) 1px, transparent 1px),
+        var(--paper);
+      background-size: 28px 28px;
+      font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    a { color: var(--deep); text-underline-offset: 3px; }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+      gap: 18px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .hero, .panel, .week, .day-card {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+    }
+
+    .hero {
+      padding: 28px;
+      min-height: 286px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 38%;
+      height: 12px;
+      background: linear-gradient(90deg, var(--sage), var(--gold), var(--coral));
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 6vw, 66px);
+      line-height: 0.98;
+      letter-spacing: 0;
+      max-width: 860px;
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: 18px 0 0;
+      color: #384657;
+      font-size: 16px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 28px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat span { color: var(--muted); font-size: 13px; }
+
+    .progress-wrap {
+      grid-column: 1 / -1;
+      padding: 18px;
+      background: var(--deep);
+      color: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .bar {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #91c5a8, #f0c05e, #e4866e);
+      transition: width 240ms ease;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .chip, button {
+      min-height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      padding: 8px 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(23, 33, 43, 0.06);
+    }
+
+    button.active, .chip.active {
+      background: var(--deep);
+      color: white;
+      border-color: var(--deep);
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .panel {
+      padding: 18px;
+      box-shadow: none;
+    }
+
+    .panel h2, .week h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      letter-spacing: 0;
+    }
+
+    .panel ul {
+      margin: 10px 0 0;
+      padding-left: 19px;
+      color: #344253;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 14px;
+    }
+
+    .week {
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .week-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: start;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px;
+    }
+
+    .week-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 5px 9px;
+      background: var(--blue);
+      color: var(--deep);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .deliverable {
+      max-width: 360px;
+      padding: 10px;
+      border-radius: var(--radius);
+      background: var(--mint);
+      color: #234235;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .day-card {
+      min-height: 205px;
+      padding: 12px;
+      box-shadow: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .day-card.break {
+      background: #fff9ed;
+      border-color: #ead7aa;
+    }
+
+    .day-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+    }
+
+    .date {
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    .weekday {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .task-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    label.task {
+      display: grid;
+      grid-template-columns: 18px minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+      color: #314050;
+      font-size: 13px;
+    }
+
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--sage);
+      margin-top: 2px;
+    }
+
+    label.task:has(input:checked) span {
+      color: #8a97a5;
+      text-decoration: line-through;
+    }
+
+    .tag-row {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 6px;
+      border-radius: 999px;
+      color: #263646;
+      background: var(--rose);
+    }
+
+    .tag.ds { background: var(--mint); }
+    .tag.ai { background: #ece9f8; }
+    .tag.job { background: #f7edcf; }
+    .tag.case { background: #fde6df; }
+    .tag.break { background: #f7edcf; }
+
+    .sources {
+      margin-top: 22px;
+      padding: 18px;
+      border-top: 2px solid var(--line);
+      color: #465568;
+      font-size: 13px;
+    }
+
+    .sources h2 { margin: 0 0 8px; font-size: 18px; }
+
+    @media (max-width: 980px) {
+      header { grid-template-columns: 1fr; }
+      .section-grid { grid-template-columns: 1fr; }
+      .days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .deliverable { max-width: none; }
+    }
+
+    @media (max-width: 620px) {
+      .shell { padding: 16px 10px 48px; }
+      .hero { padding: 20px; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .week-head { grid-template-columns: 1fr; }
+      .days { grid-template-columns: 1fr; }
+      .day-card { min-height: auto; }
+    }
+
+    @media print {
+      body { background: white; }
+      .controls, .progress-wrap { display: none; }
+      .hero, .panel, .week, .day-card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Jun 6 - Aug 25, 2026</p>
+          <h1>暑期 Data Science + AI SWE 训练计划</h1>
+          <p>目标是在开学前达到能认真申请 Berkeley DSS、完成 data case、启动北加 data / AI SWE recruiting 的水平。节奏默认每周 5 天主学习、1 天轻复盘、1 天休息或低压维护。</p>
+        </div>
+      </section>
+
+      <aside class="stats">
+        <div class="stat"><strong>81</strong><span>天，总计划跨度</span></div>
+        <div class="stat"><strong>12</strong><span>个学习周 + 收尾</span></div>
+        <div class="stat"><strong>3</strong><span>个可展示项目</span></div>
+        <div class="stat"><strong>2</strong><span>求职方向并行准备</span></div>
+        <div class="progress-wrap">
+          <div class="progress-top">
+            <strong id="progressText">0% complete</strong>
+            <span id="doneText">0 / 0 tasks</span>
+          </div>
+          <div class="bar"><span id="barFill"></span></div>
+        </div>
+      </aside>
+    </header>
+
+    <section class="section-grid">
+      <article class="panel">
+        <h2>DSS 能力线</h2>
+        <ul>
+          <li>Data 100 硬知识：pandas, EDA, sampling, inference, regression, SQL, classification, clustering, PCA。</li>
+          <li>Case study：problem framing, metric design, baseline, error analysis, recommendation, slide-style storytelling。</li>
+          <li>产出：1 个完整 Data 100 风格项目 + 1 个 DSS mock case deck。</li>
+        </ul>
+      </article>
+      <article class="panel">
+        <h2>Data 求职线</h2>
+        <ul>
+          <li>Python / SQL / statistics / experiment thinking / dashboard storytelling。</li>
+          <li>练习：每周 SQL、每周 1 次 resume bullet 或项目叙述打磨。</li>
+          <li>产出：分析项目 README、简历 bullet、LinkedIn/GitHub 包装。</li>
+        </ul>
+      </article>
+      <article class="panel">
+        <h2>AI SWE 线</h2>
+        <ul>
+          <li>巩固 web/backend、Git、API、testing，不只会 vibe code。</li>
+          <li>LLM app：RAG、embedding、vector search、evaluation、deployment。</li>
+          <li>产出：一个可运行 AI 小应用 + 技术说明。</li>
+        </ul>
+      </article>
+    </section>
+
+    <div class="controls" aria-label="filters">
+      <button class="active" data-filter="all">全部</button>
+      <button data-filter="ds">Data 100</button>
+      <button data-filter="case">Case</button>
+      <button data-filter="job">Recruit</button>
+      <button data-filter="ai">AI SWE</button>
+      <button data-filter="break">Break</button>
+      <button id="resetBtn" title="清空所有勾选">重置勾选</button>
+    </div>
+
+    <section class="timeline" id="timeline"></section>
+
+    <section class="sources">
+      <h2>资料依据</h2>
+      <p>计划参考了 <a href="https://ds100.org/sp26/" target="_blank" rel="noreferrer">Berkeley Data 100 Spring 2026 schedule</a> 的主题顺序；加入 <a href="https://eecs189.org/sp26/" target="_blank" rel="noreferrer">CS189 Spring 2026</a> 中最实用的 optimization、regularization、classification、clustering、PCA 直觉；DSS 官网的 <a href="https://www.dssberkeley.org/" target="_blank" rel="noreferrer">mission / committees</a> 和 <a href="https://www.dssberkeley.org/joinus" target="_blank" rel="noreferrer">Join Us 页面</a>，其中提到 application guide、case interview guide、consulting/social good 的 ML 与 analytics 项目；以及 SQL / analytics / portfolio 面试常见题型。</p>
+      <p>使用建议：每天完成主任务就打勾；如果某天崩掉，不要补爆，直接把最关键的 1 个 task 移到下一个轻复盘日。</p>
+    </section>
+  </main>
+
+  <script>
+    const weeks = [
+      {
+        title: "启动周：环境、基线、路线确认",
+        range: "6/6 - 6/7",
+        focus: ["setup", "diagnostic", "break"],
+        deliverable: "建好 GitHub repo、conda/venv、notebook 模板；写 1 页自我 baseline。",
+        days: [
+          d("2026-06-06", "六", ["装好 Python 环境、VS Code、Git、Jupyter；新建 summer-ds-ai repo。", "做 60 分钟 baseline：<a href='exercises/pandas-8.html'>pandas 小题 8 道</a>、<a href='exercises/sql-5.html'>SQL 小题 5 道</a>、写下卡点。", "读 Data 100 schedule，标出完全陌生主题。"], ["ds", "job"]),
+          d("2026-06-07", "日", ["休息半天。", "轻量整理：写 README 学习目标、每周固定学习时段、项目候选题 3 个。"], ["break", "job"])
+        ]
+      },
+      {
+        title: "第 1 周：Python 数据栈与 Pandas 基础",
+        range: "6/8 - 6/14",
+        focus: ["pandas", "numpy", "workflow"],
+        deliverable: "完成一个 500-1000 行 CSV 的清洗 notebook，能解释每一步。",
+        days: [
+          d("2026-06-08", "一", ["读 <a href='https://ds100.org/sp26/lectures/02/' target='_blank' rel='noreferrer'>Data 100 Pandas Part I</a>：数据科学生命周期、pandas Series/DataFrame。", "练习：读取 CSV、列选择、filter、sort、assign 各 10 次；可先做 <a href='exercises/pandas-8.html'>Pandas 小题 1-3</a>。", "写 5 行英文总结：what question can this dataset answer?"], ["ds"]),
+          d("2026-06-09", "二", ["读 <a href='https://ds100.org/sp26/lectures/03/' target='_blank' rel='noreferrer'>Data 100 Pandas Part II</a>：pandas groupby / agg / merge / concat。", "用一个公开数据集做 <a href='exercises/groupby-12.html'>12 个 groupby 问题</a>。", "LeetCode easy 1 题，保持 CS61B 手感。"], ["ds", "job"]),
+          d("2026-06-10", "三", ["NumPy indexing、broadcasting、向量化；<a href='exercises/numpy-vectorization.html'>重写 5 个 for-loop</a>。", "SQL 20 分钟：SELECT / WHERE / ORDER BY；先做 <a href='exercises/sql-5.html'>SQL 小题 1</a>。", "把今天代码 commit，写清楚 commit message。"], ["ds", "job"]),
+          d("2026-06-11", "四", ["读 <a href='https://ds100.org/sp26/lectures/04/' target='_blank' rel='noreferrer'>Data 100 Pandas Part III</a> 对应内容。", "完成一个 <a href='exercises/missing-datetime-lab.html'>mini lab：缺失值、类型转换、datetime</a>。", "复盘 AI 辅助：记录 3 次 AI 给错或不完整的地方。"], ["ds", "ai"]),
+          d("2026-06-12", "五", ["小测：不用 AI 写出 <a href='exercises/pandas-8.html'>8 个 pandas 操作</a>。", "把 <a href='exercises/csv-cleaning-lab.html'>清洗 notebook</a> 改成可读版本：标题、markdown、结论。", "简历材料：写 2 条 data project bullet 草稿。"], ["ds", "job"]),
+          d("2026-06-13", "六", ["轻复盘：重做本周最难 3 个 pandas 题。", "阅读 1 个优秀 Kaggle/portfolio notebook，模仿其结构。"], ["ds", "case"]),
+          d("2026-06-14", "日", ["Break：只做 20 分钟整理桌面与下周数据集。"], ["break"])
+        ]
+      },
+      {
+        title: "第 2 周：EDA、Regex、可视化与数据故事",
+        range: "6/15 - 6/21",
+        focus: ["eda", "visualization", "storytelling"],
+        deliverable: "一份 EDA notebook：至少 6 张图、3 个可行动 insight、1 个风险/偏差说明。",
+        days: [
+          d("2026-06-15", "一", ["读 <a href='https://ds100.org/sp26/lectures/05/' target='_blank' rel='noreferrer'>Data 100 Data Wrangling and EDA</a>：变量类型、缺失机制、异常值。", "对上周数据集写 <a href='exercises/eda-report.html'>data quality report</a>。", "SQL 20 分钟：GROUP BY / HAVING；做 <a href='exercises/sql-5.html'>SQL 小题 1-2</a>。"], ["ds", "job"]),
+          d("2026-06-16", "二", ["读 <a href='https://ds100.org/sp26/lectures/06/' target='_blank' rel='noreferrer'>Data 100 Regex</a>：提取、清洗文本字段；做 <a href='exercises/regex-15.html'>15 个 regex 小练习</a>。", "把 regex 用到真实文本列。", "写一段：cleaning decision 会如何影响结论？"], ["ds", "case"]),
+          d("2026-06-17", "三", ["读 <a href='https://ds100.org/sp26/lectures/07/' target='_blank' rel='noreferrer'>Data 100 Visualization I</a>：hist, box, scatter, bar 的选择原则。", "用 seaborn/matplotlib <a href='exercises/visualization-6.html'>做 6 张图，每张写一句 takeaway</a>。", "LeetCode easy/medium 1 题。"], ["ds", "job"]),
+          d("2026-06-18", "四", ["读 <a href='https://ds100.org/sp26/lectures/07/' target='_blank' rel='noreferrer'>Data 100 Visualization I</a>，重点看 overplotting、scale、faceting、颜色。", "重做昨天 2 张最弱的图，并用 <a href='exercises/visualization-6.html'>6 图练习页</a> 的 takeaway 标准修改。", "阅读 <a href='https://www.kaggle.com/learn/data-visualization' target='_blank' rel='noreferrer'>Kaggle Learn Data Visualization</a>，记录 3 条图表规则。"], ["ds", "case"]),
+          d("2026-06-19", "五", ["完成 EDA notebook v1，并按 <a href='exercises/portfolio-notebook-structure.html'>经典 portfolio notebook 结构</a> 补 markdown。", "录 3 分钟英文讲解：problem, data, insight, next step。", "简历：用 <a href='exercises/project-bullets.html'>项目 bullet 模板</a> 把 EDA 产出改成 2 条量化 bullet。"], ["ds", "case", "job"]),
+          d("2026-06-20", "六", ["Case drill 1：用 <a href='exercises/case-framework.html'>DSS / Data Case 框架</a> 给一个模糊业务问题写 metric tree 和分析计划。", "复盘 <a href='https://ds100.org/sp26/lectures/07/' target='_blank' rel='noreferrer'>Data 100 visualization</a> 和 EDA catch-up 题。"], ["case", "ds"]),
+          d("2026-06-21", "日", ["完整休息；只允许看 20 分钟轻松行业文章。"], ["break"])
+        ]
+      },
+      {
+        title: "第 3 周：抽样、概率直觉与统计推断",
+        range: "6/22 - 6/28",
+        focus: ["sampling", "probability", "inference"],
+        deliverable: "能用 bootstrap 解释置信区间，并在项目中写出 sampling limitation。",
+        days: [
+          d("2026-06-22", "一", ["读 <a href='https://ds100.org/sp26/lectures/09/' target='_blank' rel='noreferrer'>Data 100 Sampling</a>：population/sample、bias、randomization。", "用 <a href='exercises/bootstrap-ab-lab.html'>Bootstrap + A/B Lab</a> 的数据模拟 3 种抽样偏差并画图。", "SQL 20 分钟：joins 基础；重做 <a href='exercises/sql-5.html'>SQL join 题</a>。"], ["ds", "job"]),
+          d("2026-06-23", "二", ["概率复习：random variables、expectation、variance；参考 <a href='exercises/data100-cs189-map.html'>Data100+CS189 路线图</a> 的 CS189 工具部分。", "用 Python 模拟 LLN/CLT。", "写 5 个英文面试解释句：sample、bias、variance、CI、p-value。"], ["ds", "job"]),
+          d("2026-06-24", "三", ["Bootstrap：resample、CI、percentile interval；做 <a href='exercises/bootstrap-ab-lab.html'>Bootstrap + A/B Lab</a>。", "对 EDA 项目中的一个指标做 bootstrap CI。", "LeetCode medium 1 题。"], ["ds", "job"]),
+          d("2026-06-25", "四", ["Bias-variance intuition：估计量、standard error；读 <a href='https://ds100.org/sp26/lectures/20/' target='_blank' rel='noreferrer'>Data 100 Parameter Inference</a>。", "做 Data 100 相关 discussion 题。", "把统计概念整理成 Anki/Notion 15 张卡。"], ["ds"]),
+          d("2026-06-26", "五", ["A/B test 入门：hypothesis, metric, guardrail, p-value 直觉。", "写一个产品实验设计，并套用 <a href='exercises/ab-test-readout.html'>A/B test readout 模板</a>。", "英文讲解 3 分钟：decision, setup, validity, result, next step。"], ["ds", "case", "job"]),
+          d("2026-06-27", "六", ["轻复盘：重做 <a href='exercises/bootstrap-ab-lab.html'>bootstrap 和抽样偏差例子</a>。", "Case drill 2：用 <a href='exercises/dau-drop.html'>DAU 下降框架</a> 给 dashboard 数据提出 3 个原因和验证方案。"], ["ds", "case"]),
+          d("2026-06-28", "日", ["Break：散步、睡够；晚上 15 分钟列下周模型问题。"], ["break"])
+        ]
+      },
+      {
+        title: "第 4 周：建模、OLS、损失函数与梯度下降",
+        range: "6/29 - 7/5",
+        focus: ["regression", "optimization", "math"],
+        deliverable: "从零实现 linear regression loss + gradient descent，并用 sklearn 对照。",
+        days: [
+          d("2026-06-29", "一", ["读 <a href='https://ds100.org/sp26/lectures/10/' target='_blank' rel='noreferrer'>Data 100 Modeling and Estimation</a> 与 <a href='https://ds100.org/sp26/lectures/12/' target='_blank' rel='noreferrer'>OLS I</a>：loss、residual、MSE。", "手算 3 个小 OLS 例子，并对照 <a href='exercises/regression-gd-lab.html'>OLS + GD Lab</a>。", "SQL 20 分钟：joins 进阶。"], ["ds", "job"]),
+          d("2026-06-30", "二", ["OLS I：normal equation、几何直觉；补 <a href='https://eecs189.org/sp26/' target='_blank' rel='noreferrer'>CS189</a> optimization/linear models 直觉。", "用 sklearn fit 一个回归模型，解释系数。", "写 error analysis：模型错在哪些群体？参考 <a href='exercises/housing-case.html'>Housing case deck</a>。"], ["ds", "case"]),
+          d("2026-07-01", "三", ["读 <a href='https://ds100.org/sp26/lectures/12/' target='_blank' rel='noreferrer'>Data 100 OLS</a>：multiple regression、one-hot。", "加入 3 个特征并比较 RMSE。", "LeetCode medium 1 题。"], ["ds", "job"]),
+          d("2026-07-02", "四", ["读 <a href='https://ds100.org/sp26/lectures/13/' target='_blank' rel='noreferrer'>Gradient Descent I</a> / <a href='https://ds100.org/sp26/lectures/14/' target='_blank' rel='noreferrer'>II</a>：学习率、收敛、标准化。", "完成 <a href='exercises/regression-gd-lab.html'>NumPy 从零实现 GD</a>。", "把实现写成函数并加简单 test。"], ["ds", "ai"]),
+          d("2026-07-03", "五", ["完成 regression mini-project，使用 <a href='exercises/regression-gd-lab.html'>OLS + GD Lab</a> 的 README 结构。", "写 1 页 README：data, features, metric, result, limitation。", "用 <a href='exercises/project-bullets.html'>项目 bullet 模板</a> 强调 modeling + evaluation。"], ["ds", "job"]),
+          d("2026-07-04", "六", ["Mini break：只做 30 分钟 SQL 复习或不做。"], ["break", "job"]),
+          d("2026-07-05", "日", ["Mini break：整理 GitHub repo，准备下周 <a href='exercises/housing-case.html'>Housing project</a>。"], ["break"])
+        ]
+      },
+      {
+        title: "第 5 周：特征工程、sklearn、交叉验证与正则化",
+        range: "7/6 - 7/12",
+        focus: ["feature engineering", "cv", "regularization"],
+        deliverable: "完成 Data 100 Housing 风格预测项目 v1，含 train/validation/test 思维。",
+        days: [
+          d("2026-07-06", "一", ["读 <a href='https://ds100.org/sp26/lectures/15/' target='_blank' rel='noreferrer'>Data 100 Feature Engineering</a>：transform、interaction、missing indicators。", "为 <a href='exercises/housing-case.html'>housing/价格类项目</a> 做 10 个候选特征。", "SQL 20 分钟：subquery。"], ["ds", "job"]),
+          d("2026-07-07", "二", ["sklearn pipeline：fit/transform、ColumnTransformer；写进 <a href='exercises/housing-case.html'>Housing notebook</a>。", "搭一个 baseline pipeline。", "写下 data leakage 检查清单，并参考 <a href='exercises/pandas-8.html'>Pandas data leakage 题</a>。"], ["ds", "ai"]),
+          d("2026-07-08", "三", ["读 <a href='https://ds100.org/sp26/lectures/17/' target='_blank' rel='noreferrer'>Data 100 Cross-Validation</a>：KFold、validation curve。", "比较 3 组模型/特征，并用 <a href='exercises/housing-case.html'>case deck 结构</a> 记录。", "LeetCode medium 1 题。"], ["ds", "job"]),
+          d("2026-07-09", "四", ["读 <a href='https://ds100.org/sp26/lectures/18/' target='_blank' rel='noreferrer'>Data 100 Regularization</a>；补 <a href='https://eecs189.org/sp26/' target='_blank' rel='noreferrer'>CS189</a> bias-variance/model selection 直觉。", "用 CV 选择 alpha。", "画 residual plot 并解释。"], ["ds"]),
+          d("2026-07-10", "五", ["完成 <a href='exercises/housing-case.html'>Housing project v1</a>。", "写 5 页以内 case deck：problem, approach, result, next step。", "用 <a href='exercises/case-framework.html'>case 框架</a> 找 1 位同学/AI 模拟 reviewer 提 5 个问题。"], ["ds", "case"]),
+          d("2026-07-11", "六", ["轻复盘：重做 <a href='https://ds100.org/sp26/lectures/17/' target='_blank' rel='noreferrer'>CV</a>/<a href='https://ds100.org/sp26/lectures/18/' target='_blank' rel='noreferrer'>regularization</a> 题。", "Mock presentation 5 分钟，按 <a href='exercises/portfolio-notebook-structure.html'>portfolio 结构</a> 改口头表达。"], ["ds", "case"]),
+          d("2026-07-12", "日", ["Break：不要补课；晚上只检查下周 SQL 环境。"], ["break"])
+        ]
+      },
+      {
+        title: "第 6 周：SQL、分析面试与业务 case",
+        range: "7/13 - 7/19",
+        focus: ["sql", "analytics", "case"],
+        deliverable: "完成 80 道 SQL/analytics 小题累计，并产出一个 metric case write-up。",
+        days: [
+          d("2026-07-13", "一", ["Data 100 SQL I：SELECT, JOIN, GROUP BY, window 初识。", "SQL 15 题；先完成 <a href='exercises/sql-5.html'>SQL 高频 5 题</a>。", "复习 pandas merge/groupby 对应关系。"], ["ds", "job"]),
+          d("2026-07-14", "二", ["SQL II：nested queries、CTE、window functions。", "SQL 15 题；重做 <a href='exercises/sql-5.html'>window / retention 题</a>。", "写 1 个 DA 面试回答：如何调查 DAU 下降？"], ["ds", "job", "case"]),
+          d("2026-07-15", "三", ["Product analytics：funnel、cohort、retention；先读 <a href='exercises/dau-drop.html'>DAU 下降答案框架</a>。", "用 SQL/pandas 做一个 funnel 表。", "LeetCode medium 1 题。"], ["job", "case"]),
+          d("2026-07-16", "四", ["Experiment analysis：metric, guardrail, novelty effect。", "写一个 <a href='exercises/ab-test-readout.html'>A/B test readout 模板</a>。", "SQL 10 题；复盘 <a href='exercises/sql-5.html'>retention SQL 题</a>。"], ["ds", "job", "case"]),
+          d("2026-07-17", "五", ["DSS case drill 3：用 <a href='exercises/case-framework.html'>nonprofit/client analytics 框架</a>。", "30 分钟准备 + 10 分钟英文讲 + 20 分钟复盘。", "简历：用 <a href='exercises/project-bullets.html'>项目 bullets 模板</a> 改到 impact-first。"], ["case", "job"]),
+          d("2026-07-18", "六", ["SQL mock：45 分钟 8 题，错题整理。", "轻量读一个 data scientist intern job post，按 <a href='exercises/recruiting-packet.html'>recruiting packet</a> 抽取 skills。"], ["job"]),
+          d("2026-07-19", "日", ["Break：完全休息，晚上 10 分钟看下周分类主题。"], ["break"])
+        ]
+      },
+      {
+        title: "第 7 周：Logistic Regression、分类指标与模型评估",
+        range: "7/20 - 7/26",
+        focus: ["classification", "metrics", "ethics"],
+        deliverable: "完成 spam/ham 风格分类项目 v1，含 precision/recall/F1/ROC 与 error analysis。",
+        days: [
+          d("2026-07-20", "一", ["读 <a href='https://ds100.org/sp26/lectures/23/' target='_blank' rel='noreferrer'>Data 100 Logistic Regression I</a>：sigmoid、log loss、decision boundary。", "从 sklearn 训练二分类 baseline，并按 <a href='exercises/classification-project.html'>classification 项目页</a> 记录。", "SQL 20 分钟：window functions。"], ["ds", "job"]),
+          d("2026-07-21", "二", ["Logistic Regression II：阈值、正则、特征影响；补 <a href='https://eecs189.org/sp26/' target='_blank' rel='noreferrer'>CS189 classification</a> 直觉。", "调 threshold，比较 precision/recall。", "用 <a href='exercises/classification-project.html'>错误成本模板</a> 写一句：业务场景下错杀/漏判哪个更贵？"], ["ds", "case"]),
+          d("2026-07-22", "三", ["Classification metrics：confusion matrix、ROC、PR curve。", "画 3 种评估图，并写进 <a href='exercises/classification-project.html'>error analysis README</a>。", "LeetCode medium 1 题。"], ["ds", "job"]),
+          d("2026-07-23", "四", ["Text features：bag-of-words / TF-IDF。", "做 spam/ham mini classifier，参考 <a href='exercises/classification-project.html'>classification 项目结构</a>。", "记录模型失败样例 10 个。"], ["ds", "ai"]),
+          d("2026-07-24", "五", ["完成 <a href='exercises/classification-project.html'>classification project v1</a>。", "写 README：why metric, error analysis, fairness/privacy notes。", "Mock case：用 <a href='exercises/case-framework.html'>case 框架</a> 把分类模型讲给非技术 client。"], ["ds", "case", "job"]),
+          d("2026-07-25", "六", ["轻复盘：做 <a href='https://ds100.org/sp26/lectures/23/' target='_blank' rel='noreferrer'>Data 100 logistic</a> discussion/exam prep 题。", "把项目 repo 按 <a href='exercises/portfolio-notebook-structure.html'>portfolio 结构</a> 整理到可展示状态。"], ["ds", "job"]),
+          d("2026-07-26", "日", ["Break：休息；不写代码。"], ["break"])
+        ]
+      },
+      {
+        title: "第 8 周：Clustering、PCA 与 DSS 申请作品集",
+        range: "7/27 - 8/2",
+        focus: ["unsupervised", "portfolio", "dss"],
+        deliverable: "DSS application packet v1：resume bullets、project links、case notes、why DSS。",
+        days: [
+          d("2026-07-27", "一", ["读 <a href='https://ds100.org/sp26/lectures/25/' target='_blank' rel='noreferrer'>Data 100 Clustering</a>：K-means、distance、scaling。", "完成 <a href='exercises/clustering-pca-lab.html'>cluster analysis lab</a>。", "SQL 20 分钟：mixed review。"], ["ds", "job"]),
+          d("2026-07-28", "二", ["读 <a href='https://ds100.org/sp26/lectures/26/' target='_blank' rel='noreferrer'>Data 100 PCA</a>：variance, components, projection。", "用 <a href='exercises/clustering-pca-lab.html'>PCA lab</a> 做 2D visualization 并解释成分。", "写 limitation：PCA 不能证明什么。"], ["ds", "case"]),
+          d("2026-07-29", "三", ["Unsupervised case：segmentation / anomaly framing；用 <a href='exercises/clustering-pca-lab.html'>聚类表达模板</a>。", "写 1 页 client memo。", "LeetCode medium 1 题。"], ["case", "job"]),
+          d("2026-07-30", "四", ["Data 100 综合复盘：用 <a href='exercises/data100-cs189-map.html'>Data100+CS189 路线图</a> 列 25 个必须会解释的概念。", "抽 10 个概念录音解释。", "补最弱 2 个主题。"], ["ds"]),
+          d("2026-07-31", "五", ["DSS packet v1：why DSS、committee preference、project links；参考 <a href='exercises/case-framework.html'>DSS case 框架</a>。", "把 Housing 或 Classification 项目做成 <a href='exercises/portfolio-notebook-structure.html'>portfolio README</a>。", "按 <a href='exercises/recruiting-packet.html'>recruiting packet</a> 准备 1 次 coffee chat 问题清单。"], ["case", "job"]),
+          d("2026-08-01", "六", ["Mock DSS case：30 分钟分析 + 10 分钟讲解。", "按 <a href='exercises/case-framework.html'>structure, metric, assumptions, recommendation</a> 复盘表达。"], ["case"]),
+          d("2026-08-02", "日", ["Break：半天休息；晚上只做周计划。"], ["break"])
+        ]
+      },
+      {
+        title: "第 9 周：SWE 基础补强与真实 Web/Backend",
+        range: "8/3 - 8/9",
+        focus: ["web", "backend", "engineering"],
+        deliverable: "不用 AI 从空 repo 写出一个小型 full-stack app skeleton。",
+        days: [
+          d("2026-08-03", "一", ["HTML/CSS/JS 基础复健：DOM、events、fetch；按 <a href='exercises/swe-foundations.html'>SWE 基础 checklist</a> 学。", "做一个 todo/list app，不用框架。", "Git：branch, PR, merge 练习。"], ["ai", "job"]),
+          d("2026-08-04", "二", ["React 或 Next.js 基础：components、state、props；按 <a href='exercises/swe-foundations.html'>component/state 标准</a> 自查。", "写 3 个小组件：search, table, modal。", "记录 AI 生成代码前自己先写 pseudocode。"], ["ai"]),
+          d("2026-08-05", "三", ["Backend：FastAPI/Express 二选一，routes、schema、validation；参考 <a href='exercises/swe-foundations.html'>API checklist</a>。", "做 3 个 API endpoints。", "LeetCode medium 1 题。"], ["ai", "job"]),
+          d("2026-08-06", "四", ["Database：SQLite/Postgres 基础、CRUD、indexes 概念；参考 <a href='exercises/swe-foundations.html'>DB checklist</a>。", "把 app 接上数据库。", "写 5 个 SQL 查询支撑页面。"], ["ai", "job"]),
+          d("2026-08-07", "五", ["Testing/debugging：unit tests、API tests、lint；参考 <a href='exercises/swe-foundations.html'>testing checklist</a>。", "为 app 加 5 个测试。", "写 README setup instructions。"], ["ai", "job"]),
+          d("2026-08-08", "六", ["轻复盘：重构 1 个组件和 1 个 API。", "准备 AI app 题目：campus/recruit/data helper 三选一；用 <a href='exercises/rag-project.html'>RAG 项目规格</a> 定义。"], ["ai"]),
+          d("2026-08-09", "日", ["Break：休息；只保留 20 分钟 issue list。"], ["break"])
+        ]
+      },
+      {
+        title: "第 10 周：LLM/RAG、评估与部署",
+        range: "8/10 - 8/16",
+        focus: ["llm", "rag", "deployment"],
+        deliverable: "一个可运行 AI SWE 项目：RAG 或 data assistant，含 eval cases。",
+        days: [
+          d("2026-08-10", "一", ["LLM app 基础：prompt, messages, structured output；按 <a href='exercises/rag-project.html'>RAG 项目规格</a> 定义边界。", "做一个 CLI 或 web chat prototype。", "写安全边界：不能回答什么。"], ["ai"]),
+          d("2026-08-11", "二", ["Embeddings + retrieval：chunking、vector search、top-k；参考 <a href='exercises/rag-project.html'>retrieval strategy</a>。", "把 5-10 篇文档接入检索。", "记录 10 个 test questions。"], ["ai", "job"]),
+          d("2026-08-12", "三", ["RAG pipeline：retrieve, synthesize, cite, refuse；按 <a href='exercises/rag-project.html'>architecture</a> 实现。", "实现带引用的回答。", "LeetCode medium 1 题。"], ["ai", "job"]),
+          d("2026-08-13", "四", ["Evaluation：golden set、faithfulness、latency、cost；用 <a href='exercises/rag-project.html'>eval table</a>。", "跑 20 个 eval cases，标注 failure modes。", "修 2 个最大问题。"], ["ai", "job"]),
+          d("2026-08-14", "五", ["Deployment：Vercel/Render/Railway 或本地可运行 docker。", "写 README、architecture diagram、demo script；参考 <a href='exercises/rag-project.html'>README sections</a>。", "用 <a href='exercises/project-bullets.html'>项目 bullet 模板</a> 写 AI app + eval + deployment。"], ["ai", "job"]),
+          d("2026-08-15", "六", ["Real break：休息，不补代码。"], ["break"]),
+          d("2026-08-16", "日", ["轻维护：看 demo 是否能跑，列 5 个 polish issue。"], ["break", "ai"])
+        ]
+      },
+      {
+        title: "第 11 周：Recruiting Sprint 与面试基本盘",
+        range: "8/17 - 8/23",
+        focus: ["resume", "interview", "portfolio"],
+        deliverable: "投递前材料 v1：简历、LinkedIn、GitHub pinned repos、项目讲稿、SQL/DSA 复习表。",
+        days: [
+          d("2026-08-17", "一", ["简历 v1：Data 和 AI SWE 各一版 headline；按 <a href='exercises/recruiting-packet.html'>投递前材料包</a> 做。", "每个项目写 STAR bullet 2 条；使用 <a href='exercises/project-bullets.html'>项目 bullet 模板</a>。", "找 5 个目标岗位，抽 common keywords。"], ["job"]),
+          d("2026-08-18", "二", ["Data interview：SQL 45 分钟 + product sense 30 分钟；先复述 <a href='exercises/dau-drop.html'>DAU drop 答案</a>。", "复盘 5 个错题。", "按 <a href='exercises/recruiting-packet.html'>recruiting packet</a> 写 DA/DS self-intro 60 秒。"], ["job", "case"]),
+          d("2026-08-19", "三", ["SWE interview：LeetCode medium 2 题，复习 trees/hash/graphs。", "按 <a href='exercises/recruiting-packet.html'>recruiting packet</a> 写 AI SWE self-intro 60 秒。", "用 <a href='exercises/rag-project.html'>RAG architecture</a> 把 app 架构讲给非技术听众。"], ["job", "ai"]),
+          d("2026-08-20", "四", ["Data 100 final review：按 <a href='exercises/data100-cs189-map.html'>Data100+CS189 路线图</a> 做一套综合题 90 分钟。", "整理错题到 concept map。", "补最弱主题 1 小时。"], ["ds", "job"]),
+          d("2026-08-21", "五", ["Mock DSS application：why DSS + case + project pitch；参考 <a href='exercises/case-framework.html'>DSS case 框架</a>。", "请 AI 或朋友追问 10 个问题。", "修改 application packet v2。"], ["case", "job"]),
+          d("2026-08-22", "六", ["Portfolio polish：GitHub pinned repos、README screenshots、demo links；按 <a href='exercises/portfolio-notebook-structure.html'>portfolio 结构</a> 检查。", "LinkedIn/GitHub bio 按 <a href='exercises/recruiting-packet.html'>recruiting packet</a> 改成 data + AI builder。"], ["job", "ai"]),
+          d("2026-08-23", "日", ["Break：休息；晚上 20 分钟列最后两天清单。"], ["break"])
+        ]
+      },
+      {
+        title: "收尾：开学前模拟与定稿",
+        range: "8/24 - 8/25",
+        focus: ["final polish", "confidence"],
+        deliverable: "开学可用版本：DSS 申请材料、2 个项目、AI app、recruiting tracker。",
+        days: [
+          d("2026-08-24", "一", ["Full mock day：上午 <a href='exercises/case-framework.html'>Data case</a>，下午 <a href='exercises/sql-5.html'>SQL</a> + DSA，晚上 <a href='exercises/project-bullets.html'>项目 pitch</a>。", "用 <a href='exercises/recruiting-packet.html'>recruiting packet rubric</a> 给自己打分：technical, clarity, impact。", "修复最影响展示的 3 个问题。"], ["ds", "case", "job", "ai"]),
+          d("2026-08-25", "二", ["最终整理：resume v2、DSS packet v2、project links；按 <a href='exercises/recruiting-packet.html'>投递材料包</a> 收尾。", "建 fall recruiting tracker：公司、岗位、截止日期、referral、状态。", "写一封给未来自己的开学 note：优势、短板、第一周行动。"], ["job", "case"])
+        ]
+      }
+    ];
+
+    function d(date, weekday, tasks, tags) {
+      return { date, weekday, tasks, tags };
+    }
+
+    const storageKey = "summer-plan-2026-checks-v2";
+    const checks = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    const timeline = document.querySelector("#timeline");
+
+    function taskId(day, index) {
+      return `${day.date}-${index}`;
+    }
+
+    function render(filter = "all") {
+      timeline.innerHTML = "";
+      weeks.forEach((week, wi) => {
+        const visibleDays = week.days.filter(day => filter === "all" || day.tags.includes(filter));
+        if (!visibleDays.length) return;
+
+        const article = document.createElement("article");
+        article.className = "week";
+        article.innerHTML = `
+          <div class="week-head">
+            <div>
+              <h2>${week.title}</h2>
+              <div class="week-meta">
+                <span>${week.range}</span>
+                ${week.focus.map(x => `<span class="pill">${x}</span>`).join("")}
+              </div>
+            </div>
+            <div class="deliverable">${week.deliverable}</div>
+          </div>
+          <div class="days"></div>
+        `;
+
+        const daysEl = article.querySelector(".days");
+        visibleDays.forEach(day => {
+          const card = document.createElement("section");
+          card.className = `day-card ${day.tags.includes("break") ? "break" : ""}`;
+          card.dataset.tags = day.tags.join(" ");
+          const date = new Date(`${day.date}T00:00:00`);
+          const shortDate = `${date.getMonth() + 1}/${date.getDate()}`;
+          card.innerHTML = `
+            <div class="day-top">
+              <span class="date">${shortDate}</span>
+              <span class="weekday">周${day.weekday}</span>
+            </div>
+            <ul class="task-list">
+              ${day.tasks.map((task, i) => {
+                const id = taskId(day, i);
+                return `<li><label class="task"><input type="checkbox" data-id="${id}" ${checks[id] ? "checked" : ""}><span>${task}</span></label></li>`;
+              }).join("")}
+            </ul>
+            <div class="tag-row">${day.tags.map(tag => `<span class="tag ${tag}">${tag}</span>`).join("")}</div>
+          `;
+          daysEl.appendChild(card);
+        });
+
+        timeline.appendChild(article);
+      });
+
+      document.querySelectorAll("input[type='checkbox']").forEach(input => {
+        input.addEventListener("change", event => {
+          checks[event.target.dataset.id] = event.target.checked;
+          localStorage.setItem(storageKey, JSON.stringify(checks));
+          updateProgress();
+        });
+      });
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const allIds = weeks.flatMap(week => week.days.flatMap(day => day.tasks.map((_, i) => taskId(day, i))));
+      const done = allIds.filter(id => checks[id]).length;
+      const pct = allIds.length ? Math.max(done > 0 ? 1 : 0, Math.round((done / allIds.length) * 100)) : 0;
+      document.querySelector("#progressText").textContent = `${pct}% complete`;
+      document.querySelector("#doneText").textContent = `${done} / ${allIds.length} tasks`;
+      document.querySelector("#barFill").style.width = `${pct}%`;
+    }
+
+    document.querySelectorAll(".controls button[data-filter]").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".controls button[data-filter]").forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
+        render(button.dataset.filter);
+      });
+    });
+
+    document.querySelector("#resetBtn").addEventListener("click", () => {
+      if (!confirm("确定要清空所有勾选吗？")) return;
+      localStorage.removeItem(storageKey);
+      Object.keys(checks).forEach(key => delete checks[key]);
+      render(document.querySelector(".controls button.active").dataset.filter);
+    });
+
+    render();
+  </script>
+</body>
+</html>

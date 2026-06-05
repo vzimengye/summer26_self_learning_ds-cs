@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A/B Test Readout 模板</title><link rel="stylesheet" href="module.css"></head>
+<body><main class="shell">
+  <a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+  <section class="hero"><p class="eyebrow">Experimentation</p><h1>A/B Test Readout 经典模板</h1><p>一个好的 readout 不只是报告 p-value，而是说明实验是否可信、业务是否值得上线、风险在哪里。</p></section>
+  <section class="problems"><article class="problem"><div class="problem-head"><h2>经典完整模板</h2><label class="done"><input type="checkbox"> 完成后显示模板</label></div><p class="prompt">使用场景：你测试了新 onboarding flow，希望提高 D7 retention。</p><div class="answer"><pre><code>1. Decision
+Recommendation: Ship / Do not ship / Ship to segment only.
+
+2. Experiment setup
+Hypothesis: The new onboarding flow improves D7 retention by reducing first-session confusion.
+Unit of randomization: user_id.
+Population: new users on iOS and Android.
+Primary metric: D7 retention = % of new users active on day 7.
+Guardrail metrics: crash rate, unsubscribe rate, first-session completion time.
+Duration and sample size: ran for 14 days, N = ...
+
+3. Validity checks
+Randomization balance: treatment/control similar on platform, country, channel.
+SRM check: no sample ratio mismatch.
+Logging check: event volume stable across variants.
+
+4. Results
+Primary metric: treatment +1.8pp D7 retention, 95% CI [+0.6pp, +3.0pp], p = 0.01.
+Guardrails: no statistically or practically significant harm.
+Segments: strongest lift among organic new users; no lift in paid channel.
+
+5. Interpretation
+The result supports the hypothesis, but the paid-channel segment may need a different onboarding path.
+
+6. Risks and next steps
+Ship gradually to 25% → 50% → 100%, monitor D7 retention and crash rate.
+Follow-up: test a shorter variant for paid users.</code></pre></div></article></section>
+  <section class="grid"><article class="card"><h2>八股模板 · 中文</h2><ul><li>实验目的：要改变什么用户行为？</li><li>假设：为什么这个改动会影响主指标？</li><li>设计：随机化单位、人群、时间、样本量。</li><li>指标：primary metric + guardrails。</li><li>有效性：SRM、埋点、分流平衡、污染。</li><li>结果：effect size、置信区间、p-value、实际业务意义。</li><li>建议：ship / no ship / segment ship / rerun。</li></ul></article><article class="card"><h2>Template · English</h2><ul><li>State the decision first.</li><li>Describe hypothesis, population, randomization unit, and metrics.</li><li>Run validity checks before interpreting lift.</li><li>Report both statistical and practical significance.</li><li>Discuss segments and guardrails.</li><li>End with launch and monitoring plan.</li></ul></article></section>
+  <section class="summary"><h2>知识点总结</h2><ul><li>p-value 不等于业务价值；effect size 和 guardrail 同样重要。</li><li>如果 SRM 或 logging 有问题，先不要解释实验结果。</li><li>Data 100 的 sampling/bootstrap/inference 是 readout 的统计基础。</li></ul></section>
+</main></body></html>

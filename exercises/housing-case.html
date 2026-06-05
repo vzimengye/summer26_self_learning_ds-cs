@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Housing Project Case Deck</title><link rel="stylesheet" href="module.css"></head>
+<body><main class="shell"><a class="back" href="../summer_learning_plan.html">← 回到暑期计划</a>
+<section class="hero"><p class="eyebrow">Feature Engineering + CV</p><h1>Housing 风格预测项目 + Case Deck</h1><p>对应 Data 100 的 feature engineering、cross-validation、regularization。目标是做一个可展示的预测项目，不只是跑分。</p><div class="meta"><span class="pill"><a href="https://ds100.org/sp26/lectures/15/" target="_blank" rel="noreferrer">Feature Engineering</a></span><span class="pill"><a href="https://ds100.org/sp26/lectures/17/" target="_blank" rel="noreferrer">Cross-Validation</a></span><span class="pill"><a href="https://ds100.org/sp26/lectures/18/" target="_blank" rel="noreferrer">Regularization</a></span></div></section>
+<section class="problems"><article class="problem"><div class="problem-head"><h2>完整项目规格</h2><label class="done"><input type="checkbox"> 完成后显示标准答案结构</label></div><p class="prompt">用 California Housing 或 Ames Housing 数据做预测，并写 5 页以内 deck。</p><div class="answer"><pre><code>Notebook:
+1. Load data and define target.
+2. Train/validation split before feature exploration.
+3. Baseline: mean prediction or simple linear regression.
+4. Feature engineering: log target, location, rooms per household, one-hot categories.
+5. Pipeline: preprocessing + model.
+6. CV: compare Linear/Ridge/Lasso/RandomForest if desired.
+7. Error analysis: where does model underperform?
+8. Limitations: correlation, missing variables, time drift.
+
+Deck:
+Slide 1: Problem and metric
+Slide 2: Data and quality checks
+Slide 3: Modeling approach and validation
+Slide 4: Results and error analysis
+Slide 5: Recommendation and next steps</code></pre><p><strong>经典解释：</strong>我先做 baseline，再逐步加入特征和正则化，用 validation 而不是 test set 做模型选择。最后用 error analysis 说明模型在哪些房型/地区不可靠。</p></div></article></section>
+<section class="summary"><h2>知识点总结</h2><ul><li>项目要有 baseline，否则无法证明模型有价值。</li><li>CV 是模型选择工具，test set 是最终评估工具。</li><li>Case deck 重点是 decision，不是把所有代码搬进去。</li></ul></section>
+</main></body></html>
